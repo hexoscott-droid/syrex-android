@@ -1,0 +1,105 @@
+name: Gerar APK release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Obter codigo
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar assinatura temporaria
+        env:
+          CHAVE_B64: ${{ secrets.SYREX_KEYSTORE_B64 }}
+          CONFIG_B64: ${{ secrets.SYREX_SIGNING_PROPERTIES_B64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          import base64
+          import binascii
+          import os
+          import re
+          from pathlib import Path
+
+          def segredo(nome):
+              valor = os.environ.get(nome, '')
+              if not valor:
+                  raise SystemExit('ERRO: segredo de assinatura ausente.')
+              try:
+                  dados = base64.b64decode(valor, validate=True)
+              except (ValueError, binascii.Error):
+                  raise SystemExit('ERRO: segredo de assinatura nao esta em base64 valido.') from None
+              if not dados:
+                  raise SystemExit('ERRO: segredo de assinatura vazio.')
+              return dados
+
+          chave = segredo('CHAVE_B64')
+          linhas = segredo('CONFIG_B64').splitlines()
+          padrao = re.compile(rb'^[ \t]*(storePassword|keyAlias|keyPassword)[ \t]*[=:]')
+          campos = []
+          for linha in linhas:
+              m = padrao.match(linha)
+              if not m or (len(linha) - len(linha.rstrip(b'\\'))) % 2:
+                  raise SystemExit('ERRO: configuracao de assinatura inesperada.')
+              campos.append(m.group(1))
+          if sorted(campos) != sorted([b'storePassword', b'keyAlias', b'keyPassword']):
+              raise SystemExit('ERRO: campos de assinatura ausentes ou duplicados.')
+
+          pasta = Path('.ci-signing')
+          props = Path('keystore.properties')
+          if pasta.exists() or pasta.is_symlink() or props.exists() or props.is_symlink():
+              raise SystemExit('ERRO: ja existem ficheiros de assinatura no codigo.')
+          pasta.mkdir(mode=0o700)
+          (pasta / 'release.jks').write_bytes(chave)
+          props.write_bytes(b'\n'.join(linhas) + b'\nstoreFile=../.ci-signing/release.jks\n')
+          PY
+
+      - name: Compilar APK release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${ANDROID_HOME:-}" && test -d "$ANDROID_HOME"
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Verificar assinatura da APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -f "$apk"
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -perm /111 | sort -V | tail -n 1)
+          test -n "$signer"
+          "$signer" verify --verbose --print-certs "$apk"
+
+      - name: Remover assinatura temporaria
+        if: always()
+        shell: bash
+        run: rm -rf -- .ci-signing keystore.properties
+
+      - name: Disponibilizar APK assinada
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: syrex-apk-release
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
