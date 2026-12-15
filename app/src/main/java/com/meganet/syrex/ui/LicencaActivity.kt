@@ -46,6 +46,7 @@ class LicencaActivity : AppCompatActivity() {
 
         settings = SyrexSettings(this)
         licenseManager = LicenseManager(this, settings)
+        findViewById<MaterialButton>(R.id.btnConfigurarLigacao).setOnClickListener { configurarLigacao(settings) }
 
         bindViews()
         preencherCampos()
@@ -203,6 +204,8 @@ class LicencaActivity : AppCompatActivity() {
     }
 
     private fun traduzirErro(codigo: String): String {
+        if (codigo.contains("ParameterizedType")) return "Falha interna na comunicação. Verifica a versão do SYREX."
+        if (codigo == "HTTP_401" || codigo == "HTTP_403") return "Acesso recusado. Verifica o token e as permissões."
         if (codigo.startsWith("HTTP_")) {
             return "Servidor indisponível ($codigo). Tenta de novo."
         }

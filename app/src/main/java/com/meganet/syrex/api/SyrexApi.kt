@@ -33,7 +33,8 @@ interface SyrexApi {
     @GET("api/licenca/status")
     suspend fun licencaStatus(
         @Query("deviceId") deviceId: String,
-        @Query("tenantId") tenantId: String
+        @Query("tenantId") tenantId: String,
+        @retrofit2.http.Header("Authorization") authorization: String? = null
     ): Response<JsonObject>
 
     // ═════════════════════════════════════════════
