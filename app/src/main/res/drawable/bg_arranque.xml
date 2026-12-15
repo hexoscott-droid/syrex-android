@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.0 · fundo da janela no arranque (mata o flash branco) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/syrex3_bg" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="220dp"
+                android:startColor="#1A2CE8A6"
+                android:centerColor="#0A2CE8A6"
+                android:endColor="#00070D0F" />
+        </shape>
+    </item>
+
+</layer-list>

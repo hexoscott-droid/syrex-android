@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.0 · aba Saldos no estilo do protótipo.
+     Todos os valores são preenchidos por actualizarSaldosTabUI() a partir do store real. -->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/contentSaldos"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:visibility="gone"
+    android:fillViewport="true"
+    android:background="@color/syrex3_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/syrex3_pad"
+        android:paddingBottom="96dp">
+
+        <TextView
+            style="@style/TextAppearance.Syrex3.Section"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:text="saldos dos SIM" />
+
+        <!-- ══════════ SIM 1 ══════════ -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            app:cardBackgroundColor="@color/syrex3_s1"
+            app:cardCornerRadius="@dimen/syrex3_radius_18"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/syrex3_line"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/syrex3_pad">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <View
+                        android:id="@+id/dotSaldosSim1"
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@color/syrex3_tx3" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:text="SIM 1"
+                        android:textColor="@color/syrex3_tx"
+                        android:textSize="@dimen/syrex3_text_13"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSaldosConsultar1"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:minWidth="0dp"
+                        android:text="Consultar"
+                        android:textColor="@color/syrex3_mint"
+                        android:textSize="@dimen/syrex3_text_11"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="bottom"
+                    android:layout_marginTop="8dp">
+
+                    <TextView
+                        android:id="@+id/tvSaldosSim1Mb"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="— MB"
+                        android:textColor="@color/syrex3_tx"
+                        android:textSize="28sp"
+                        android:textStyle="bold"
+                        android:fontFeatureSettings="tnum" />
+
+                    <TextView
+                        android:id="@+id/tvSaldosSim1Mt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginBottom="4dp"
+                        android:text="— MT"
+                        android:textColor="@color/syrex3_mint"
+                        android:textSize="@dimen/syrex3_text_12"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvSaldosSim1Meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Contador — · Actualizado —"
+                    android:textColor="@color/syrex3_tx3"
+                    android:textSize="@dimen/syrex3_text_11" />
+
+                <ProgressBar
+                    android:id="@+id/progressSaldosSim1"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="10dp"
+                    android:max="100"
+                    android:progress="0" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="limite diário · repõe à meia-noite"
+                    android:textColor="@color/syrex3_tx3"
+                    android:textSize="@dimen/syrex3_text_10" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ══════════ SIM 2 ══════════ -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            app:cardBackgroundColor="@color/syrex3_s1"
+            app:cardCornerRadius="@dimen/syrex3_radius_18"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/syrex3_line"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/syrex3_pad">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <View
+                        android:id="@+id/dotSaldosSim2"
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@color/syrex3_tx3" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:text="SIM 2"
+                        android:textColor="@color/syrex3_tx"
+                        android:textSize="@dimen/syrex3_text_13"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSaldosConsultar2"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:minWidth="0dp"
+                        android:text="Consultar"
+                        android:textColor="@color/syrex3_mint"
+                        android:textSize="@dimen/syrex3_text_11"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="bottom"
+                    android:layout_marginTop="8dp">
+
+                    <TextView
+                        android:id="@+id/tvSaldosSim2Mb"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="— MB"
+                        android:textColor="@color/syrex3_tx"
+                        android:textSize="28sp"
+                        android:textStyle="bold"
+                        android:fontFeatureSettings="tnum" />
+
+                    <TextView
+                        android:id="@+id/tvSaldosSim2Mt"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginBottom="4dp"
+                        android:text="— MT"
+                        android:textColor="@color/syrex3_mint"
+                        android:textSize="@dimen/syrex3_text_12"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvSaldosSim2Meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Contador — · Actualizado —"
+                    android:textColor="@color/syrex3_tx3"
+                    android:textSize="@dimen/syrex3_text_11" />
+
+                <ProgressBar
+                    android:id="@+id/progressSaldosSim2"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="10dp"
+                    android:max="100"
+                    android:progress="0" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="limite diário · repõe à meia-noite"
+                    android:textColor="@color/syrex3_tx3"
+                    android:textSize="@dimen/syrex3_text_10" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ══════════ REPARTIÇÃO DO STOCK ══════════ -->
+        <TextView
+            style="@style/TextAppearance.Syrex3.Section"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="8dp"
+            android:text="repartição do stock" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/syrex3_s1"
+            app:cardCornerRadius="@dimen/syrex3_radius_18"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/syrex3_line"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/syrex3_pad">
+
+                <LinearLayout
+                    android:id="@+id/splitSaldos"
+                    android:layout_width="match_parent"
+                    android:layout_height="10dp"
+                    android:orientation="horizontal"
+                    android:importantForAccessibility="no">
+
+                    <View
+                        android:id="@+id/splitSaldosA"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@color/syrex3_mint" />
+
+                    <View
+                        android:id="@+id/splitSaldosB"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="0.0001"
+                        android:background="@color/syrex3_cyan" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvSplitSaldosLegenda"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="SIM 1 — · SIM 2 —"
+                    android:textColor="@color/syrex3_tx2"
+                    android:textSize="@dimen/syrex3_text_11" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/tvSaldosTotalResumo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:padding="@dimen/syrex3_pad_sm"
+            android:background="@color/syrex3_s1"
+            android:textColor="@color/syrex3_tx2"
+            android:textSize="@dimen/syrex3_text_12"
+            android:text="Stock total: — · Restam — envios hoje" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaldosConsultarAmbos"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="Consultar SIMs"
+                android:textSize="@dimen/syrex3_text_12"
+                app:backgroundTint="@color/syrex3_mint"
+                android:textColor="@color/syrex3_bg"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_action_consulta"
+                app:iconTint="@color/syrex3_bg"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaldosAdicionar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:text="Adicionar saldo"
+                android:textColor="@color/syrex3_mint"
+                android:textSize="@dimen/syrex3_text_12"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvSaldosAlerta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:padding="@dimen/syrex3_pad_sm"
+            android:background="@color/syrex3_s1"
+            android:textColor="@color/syrex3_amber"
+            android:textSize="@dimen/syrex3_text_12"
+            android:text="Sem alertas de saldo." />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

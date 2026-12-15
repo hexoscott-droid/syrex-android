@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Adicionar saldo"
+        android:textColor="@color/syrex_on_surface"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Adiciona MB ou MT manualmente a um SIM"
+        android:textColor="@color/syrex_on_surface_variant"
+        android:textSize="11sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
+
+        <Spinner
+            android:id="@+id/fabSpinnerSim"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:background="@color/syrex3_s2"
+            android:paddingHorizontal="8dp" />
+
+        <Spinner
+            android:id="@+id/fabSpinnerTipo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.7"
+            android:background="@color/syrex3_s2"
+            android:paddingHorizontal="8dp" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/fabEtValor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@color/syrex3_s2"
+        android:hint="Valor (ex: 500 ou 12.50)"
+        android:inputType="numberDecimal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="14dp"
+        android:textColor="@color/syrex_on_surface"
+        android:textColorHint="@color/syrex_on_surface_variant"
+        android:textSize="15sp" />
+
+</LinearLayout>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Base escura com gradient radial subtil -->
+    <path android:pathData="M0,0 h108 v108 h-108 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="90">
+                <item android:offset="0" android:color="#132135" />
+                <item android:offset="0.6" android:color="#0E1825" />
+                <item android:offset="1" android:color="#0B0F15" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Halo ciano muito subtil ao centro -->
+    <path
+        android:fillColor="#00D9FF"
+        android:fillAlpha="0.04"
+        android:pathData="M 54,54 m-46,0 a46,46 0 1,0 92,0 a46,46 0 1,0 -92,0" />
+
+    <!-- Acento verde subtil no centro (prepara a S) -->
+    <path
+        android:fillColor="#00F59D"
+        android:fillAlpha="0.03"
+        android:pathData="M 54,54 m-30,0 a30,30 0 1,0 60,0 a30,30 0 1,0 -60,0" />
+
+    <!-- Cantos com tint ligeiramente mais claro (profundidade) -->
+    <path
+        android:fillColor="#0F1A28"
+        android:fillAlpha="0.5"
+        android:pathData="M0,0 L20,0 L0,20 Z" />
+    <path
+        android:fillColor="#0F1A28"
+        android:fillAlpha="0.5"
+        android:pathData="M108,108 L88,108 L108,88 Z" />
+</vector>

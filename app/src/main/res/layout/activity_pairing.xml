@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- TÍTULO                                          -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <TextView
+            android:id="@+id/txtTitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pairing_titulo"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp" />
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- ESTADO ACTUAL DO VÍNCULO                        -->
+        <!-- (preenchido pelo PairingActivity)               -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <TextView
+            android:id="@+id/txtEstadoVinculo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/pairing_estado_carregando"
+            android:textSize="15sp"
+            android:padding="14dp"
+            android:background="#11000000"
+            android:layout_marginBottom="20dp" />
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- CAMPO DO CÓDIGO                                 -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutCodigo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/pairing_codigo_hint"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/inputCodigo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapCharacters|textNoSuggestions"
+                android:maxLines="1"
+                android:imeOptions="actionDone" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- BOTÃO LIGAR                                     -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLigar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/pairing_ligar" />
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- BOTÃO DESEMPARELHAR                             -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDesemparelhar"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/pairing_desemparelhar" />
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- TEXTO DE AJUDA                                  -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <TextView
+            android:id="@+id/txtAjuda"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/pairing_ajuda"
+            android:textSize="13sp"
+            android:lineSpacingExtra="3dp"
+            android:textColor="#88000000" />
+
+    </LinearLayout>
+</ScrollView>

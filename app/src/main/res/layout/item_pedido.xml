@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.0 · linha de pedido no estilo do protótipo.
+     IDs mantidos: o PedidoAdapter liga exactamente a estes campos. -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    app:cardBackgroundColor="@color/syrex3_s1"
+    app:cardCornerRadius="@dimen/syrex3_radius_14"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/syrex3_line"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- Faixa lateral colorida por estado -->
+        <View
+            android:id="@+id/viewStatusRibbon"
+            android:layout_width="3dp"
+            android:layout_height="match_parent"
+            android:background="@color/syrex3_mint" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:padding="@dimen/syrex3_pad_sm"
+            android:gravity="center_vertical">
+
+            <!-- Ícone circular colorido por status -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardIcone"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                app:cardCornerRadius="17dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <TextView
+                    android:id="@+id/tvItemIcone"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Conteúdo -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:orientation="vertical">
+
+                <!-- Linha 1: ref + badge de status -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/tvItemRef"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="REF_..."
+                        android:textColor="@color/syrex3_tx3"
+                        android:textSize="@dimen/syrex3_text_10"
+                        android:fontFamily="monospace"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        app:cardCornerRadius="9dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
+
+                        <TextView
+                            android:id="@+id/tvItemBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:text="Sucesso"
+                            android:textSize="@dimen/syrex3_text_10"
+                            android:textStyle="bold" />
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <!-- Descrição principal (volume/pacote) -->
+                <TextView
+                    android:id="@+id/tvItemDescricao"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Transferência de 600 MB"
+                    android:textColor="@color/syrex3_tx"
+                    android:textSize="@dimen/syrex3_text_13"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <!-- Diagnóstico humano -->
+                <TextView
+                    android:id="@+id/tvItemMotivoCurto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/syrex3_amber"
+                    android:textSize="@dimen/syrex3_text_11"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:visibility="gone" />
+
+                <!-- Linha 3: sim/número (esquerda) + hora/duração (direita) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="4dp">
+
+                    <TextView
+                        android:id="@+id/tvItemSimNumero"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="SIM 1 · 258 84 967 8637"
+                        android:textColor="@color/syrex3_tx2"
+                        android:textSize="@dimen/syrex3_text_10"
+                        android:fontFamily="monospace"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
+
+                    <TextView
+                        android:id="@+id/tvItemHora"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="14:28 · 11.4s"
+                        android:textColor="@color/syrex3_tx3"
+                        android:textSize="@dimen/syrex3_text_10"
+                        android:fontFamily="monospace" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

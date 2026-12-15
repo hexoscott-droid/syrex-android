@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.0 · ícone de auscultador (aba Suporte) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3a8,8 0 0 0 -8,8v5.5a2.5,2.5 0 0 0 2.5,2.5H8a1,1 0 0 0 1,-1v-4a1,1 0 0 0 -1,-1H6v-2a6,6 0 0 1 12,0v2h-2a1,1 0 0 0 -1,1v4a1,1 0 0 0 1,1h1.5a2.5,2.5 0 0 0 2.5,-2.5V11a8,8 0 0 0 -8,-8z" />
+</vector>

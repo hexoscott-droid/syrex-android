@@ -1,0 +1,85 @@
+<resources>
+    <string name="app_name">Syrex</string>
+    <string name="accessibility_description">Permite ao Syrex ler o ecrã de USSD e preencher menus automaticamente.</string>
+
+    <!-- Cards -->
+    <string name="card_motor_title">MOTOR</string>
+    <string name="card_hoje_title">HOJE</string>
+    <string name="card_saldo_title">SALDO</string>
+    <string name="card_pedidos_title">PEDIDOS</string>
+    <string name="card_acoes_title">ACÇÕES</string>
+    <string name="card_logs_title">LOGS</string>
+
+    <!-- Motor -->
+    <string name="motor_on">● ACTIVO</string>
+    <string name="motor_off">● INACTIVO</string>
+    <string name="motor_start">LIGAR</string>
+    <string name="motor_stop">DESLIGAR</string>
+    <string name="motor_since">Desde: %1$s (%2$s)</string>
+
+    <!-- Stats -->
+    <string name="stat_transferido">transferido</string>
+    <string name="stat_pedidos">pedidos</string>
+    <string name="stat_sucessos">sucessos</string>
+    <string name="stat_falhas">falhas</string>
+    <string name="stat_limite_restante">Restam: %1$s MB disponíveis</string>
+
+    <!-- Saldo -->
+    <string name="saldo_sim1">SIM 1</string>
+    <string name="saldo_sim2">SIM 2</string>
+    <string name="saldo_refresh">Actualizar saldos</string>
+    <string name="saldo_desconhecido">— MB</string>
+
+    <!-- Acções (mantém as antigas) -->
+    <string name="btn_save">Guardar</string>
+    <string name="btn_callback">Callback</string>
+    <string name="btn_poll">Poll</string>
+    <string name="btn_acessibilidade">Acessibilidade</string>
+    <string name="btn_ussd100">Consultar saldo</string>
+    <string name="btn_transfer">Transferir</string>
+    <string name="btn_diagnostico">Diagnóstico</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Definições</string>
+    <string name="settings_servidor">SERVIDOR</string>
+    <string name="settings_limites">LIMITES DIÁRIOS</string>
+    <string name="settings_poll">POLL</string>
+    <string name="settings_voz">VOZ</string>
+    <string name="settings_seguranca">SEGURANÇA</string>
+    <string name="settings_manutencao">MANUTENÇÃO</string>
+    <string name="settings_guardar">Guardar</string>
+    <string name="settings_testar_ligacao">Testar ligação</string>
+    <string name="settings_testar_voz">Testar voz</string>
+    <string name="settings_reset_contadores">Reset Contadores</string>
+    <string name="settings_limpar_logs">Limpar logs</string>
+    <string name="settings_url_hint">URL do Bot</string>
+    <string name="settings_token_hint">Token de Acesso</string>
+    <string name="settings_pin_hint">PIN de reset remoto</string>
+    <string name="settings_limite1_hint">Limite SIM 1</string>
+    <string name="settings_limite2_hint">Limite SIM 2</string>
+    <string name="settings_poll_hint">Intervalo (segundos)</string>
+    <string name="settings_voz_ativa">Voz activa</string>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- EMPARELHAMENTO (device ↔ grupo / fila)          -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <string name="pairing_titulo">Emparelhamento Syrex</string>
+    <string name="pairing_estado_carregando">A consultar…</string>
+    <string name="pairing_codigo_hint">Código (GRP-… ou FILA-…)</string>
+    <string name="pairing_ligar">Ligar</string>
+    <string name="pairing_desemparelhar">Desemparelhar</string>
+    <string name="pairing_ajuda">No grupo do WhatsApp, o admin envia:\n.syrex codigo\n\nCola aqui o código que ele devolver.</string>
+
+    <string-array name="sim_opcoes">
+        <item>SIM 1</item>
+        <item>SIM 2</item>
+    </string-array>
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!-- SALDO MT (Fase 4) — tipo de saldo a adicionar   -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <string-array name="tipo_saldo_opcoes">
+        <item>MB</item>
+        <item>MT</item>
+    </string-array>
+</resources>

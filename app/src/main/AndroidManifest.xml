@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- v2.0: Syrex requer telefonia (SIM, USSD, SMS).
+         Fecha os avisos do Lint sobre permissões de hardware. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="true" />
+
+    <!-- ==================== Rede ==================== -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- ==================== Telefone / USSD ==================== -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
+    <!-- v2.0: Keep Awake -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- v2.0: MODIFY_PHONE_STATE removida — é signature-level (só apps de sistema). -->
+
+    <!-- ==================== SMS (saldo) ==================== -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+
+    <!-- v2.0: BIND_ACCESSIBILITY_SERVICE removido daqui.
+         É declarada no <service> mais abaixo (o sistema liga-se a ele).
+         Tê-la aqui causava erro de Lint "ProtectedPermissions". -->
+
+    <!-- ==================== Foreground / Notificações ==================== -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+
+    <!-- ==================== Bateria / Autostart ==================== -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Syrex"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.Syrex">
+        <!-- v2.0: allowBackup=false — impede extracção de SharedPreferences
+             (clienteToken, clienteId, licencaAte, godModeAtivo) via `adb backup`.
+             Fecha o vector de roubo de token do device legítimo.
+             usesCleartextTraffic mantém-se true enquanto o Skybyte servir http://;
+             migração para https:// é alteração coordenada com o servidor (Fase 6). -->
+
+        <!-- ==================== MainActivity ==================== -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Syrex.Arranque"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ==================== SettingsActivity ==================== -->
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:label="Definições"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- ==================== LicencaActivity ==================== -->
+        <activity
+            android:name=".ui.TimelineActivity"
+            android:exported="false"
+            android:label="Timeline"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.ErrorsActivity"
+            android:exported="false"
+            android:label="Erros recentes"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.LicencaActivity"
+            android:exported="false"
+            android:label="Licença"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Ecrã de bloqueio por licença expirada/inativa -->
+        <activity
+            android:name=".ui.LicencaBloqueadaActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="Licença" />
+
+        <!-- ==================== PairingActivity (emparelhamento) ==================== -->
+        <activity
+            android:name=".ui.PairingActivity"
+            android:exported="false"
+            android:label="@string/pairing_titulo"
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- ==================== PacotesActivity (catálogo editável) ==================== -->
+        <activity
+            android:name=".ui.PacotesActivity"
+            android:exported="false"
+            android:label="Catálogo de pacotes"
+            android:parentActivityName=".ui.SettingsActivity" />
+
+        <!-- ==================== UssdEditorActivity (editor de fluxos) ==================== -->
+        <activity
+            android:name=".ui.UssdEditorActivity"
+            android:exported="false"
+            android:label="Editor USSD"
+            android:parentActivityName=".ui.SettingsActivity" />
+
+        <!-- ==================== ExecutorService (foreground) ==================== -->
+        <service
+            android:name=".service.ExecutorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Executor de transferências USSD" />
+        </service>
+
+        <!-- ==================== Remote Support Service ==================== -->
+        <service
+            android:name=".service.RemoteSupportService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Partilha de ecrã para suporte remoto" />
+        </service>
+
+        <!-- ==================== Receiver de acções da notificação ==================== -->
+        <receiver
+            android:name=".service.ExecutorActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.meganet.syrex.action.DESLIGAR" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ==================== BootReceiver (arranque após reboot) ==================== -->
+        <receiver
+            android:name=".service.BootReceiver"
+            android:exported="true"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ==================== Serviço de Acessibilidade ==================== -->
+        <service
+            android:name=".ussd.SyrexAccessibilityService"
+            android:exported="false"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/syrex_accessibility_config" />
+        </service>
+
+        <!-- ==================== v3.0 — Receiver de limite diário ==================== -->
+        <receiver
+            android:name=".sms.SmsLimiteReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="998">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ==================== Receiver de SMS (saldo Vodacom) ==================== -->
+        <receiver
+            android:name=".sms.SmsBalanceReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <activity
+            android:name=".ui.ScreenLockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+        <receiver
+            android:name=".service.DebugReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.meganet.syrex.DEBUG_INJECT_PEDIDO" />
+                <action android:name="com.meganet.syrex.DEBUG_CLEAR_FILA" />
+                <action android:name="com.meganet.syrex.DEBUG_DUMP_FILA" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+</manifest>

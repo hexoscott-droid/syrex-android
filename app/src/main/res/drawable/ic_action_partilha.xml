@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.0 · ícone de partilha de ecrã (monitor com seta para cima) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,4h18c0.55,0 1,0.45 1,1v11c0,0.55 -0.45,1 -1,1h-6.5v2H17v2H7v-2h2.5v-2H3c-0.55,0 -1,-0.45 -1,-1V5c0,-0.55 0.45,-1 1,-1zM4,6v8h16V6H4z" />
+
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,7.6l3.1,3.1h-1.9v3.1h-2.4V10.7H8.9z" />
+</vector>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Theme.Syrex" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/syrex_primary</item>
+        <item name="colorOnPrimary">@color/syrex_on_primary</item>
+        <item name="colorPrimaryContainer">@color/syrex_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/syrex_primary</item>
+
+        <item name="colorSecondary">@color/syrex_secondary</item>
+        <item name="colorOnSecondary">@color/syrex_on_secondary</item>
+
+        <item name="colorError">@color/syrex_error</item>
+
+        <item name="android:colorBackground">@color/syrex_background</item>
+        <item name="colorSurface">@color/syrex_surface</item>
+        <item name="colorOnSurface">@color/syrex_on_surface</item>
+        <item name="colorSurfaceVariant">@color/syrex_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/syrex_on_surface_variant</item>
+
+        <item name="android:statusBarColor">@color/syrex_background</item>
+        <item name="android:navigationBarColor">@color/syrex_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/syrex_background</item>
+
+        <item name="android:windowAnimationStyle">@android:style/Animation.Activity</item>
+    </style>
+
+    <!-- v3.0 · tema só do arranque da MainActivity: fundo instantâneo, sem flash branco -->
+    <style name="Theme.Syrex.Arranque" parent="Theme.Syrex">
+        <item name="android:windowBackground">@drawable/bg_arranque</item>
+        <item name="android:statusBarColor">@color/syrex3_bg</item>
+        <item name="android:navigationBarColor">@color/syrex3_bg</item>
+
+        <!-- v3.0 · superfícies do tema alinhadas com os tokens novos -->
+        <item name="android:colorBackground">@color/syrex3_bg</item>
+        <item name="colorSurface">@color/syrex3_s1</item>
+        <item name="colorSurfaceVariant">@color/syrex3_s2</item>
+        <item name="colorOnSurface">@color/syrex3_tx</item>
+        <item name="colorOnSurfaceVariant">@color/syrex3_tx2</item>
+        <item name="colorPrimary">@color/syrex3_mint</item>
+        <item name="colorOnPrimary">@color/syrex3_bg</item>
+
+        <!-- v3.0 · filtros (chips) com o verde do protótipo, sem o roxo antigo -->
+        <item name="colorSecondaryContainer">@color/syrex3_s2</item>
+        <item name="colorOnSecondaryContainer">@color/syrex3_mint</item>
+        <item name="colorOutline">@color/syrex3_line</item>
+        <item name="colorOutlineVariant">@color/syrex3_line</item>
+    </style>
+</resources>

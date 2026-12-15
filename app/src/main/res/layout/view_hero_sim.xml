@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.0 · cartão principal do Início (estilo do protótipo).
+     Todos os valores vêm do store real (SimBalanceStore / ContadorStore). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginBottom="12dp">
+
+    <LinearLayout
+        android:id="@+id/heroCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/bg_syrex3_card"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:padding="16dp"
+        android:contentDescription="Saldo do SIM em uso — toca para alternar SIM 1 e SIM 2">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvHeroSimPill"
+                style="@style/Widget.Syrex3.Pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_hero_pill"
+                android:text="SIM 1 · activo" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <View
+                android:id="@+id/heroSimDot1"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:layout_marginEnd="4dp"
+                android:background="@color/syrex3_mint" />
+
+            <View
+                android:id="@+id/heroSimDot2"
+                android:layout_width="18dp"
+                android:layout_height="3dp"
+                android:background="@color/syrex3_s4" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="bottom"
+            android:layout_marginTop="10dp">
+
+            <TextView
+                android:id="@+id/tvHeroSaldo"
+                style="@style/TextAppearance.Syrex3.Big"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:text="—" />
+
+            <TextView
+                android:id="@+id/tvHeroUnidade"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginBottom="6dp"
+                android:text="MB"
+                android:textColor="@color/syrex3_tx2"
+                android:textSize="@dimen/syrex3_text_13" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvHeroIdade"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="sem leitura"
+            android:textColor="@color/syrex3_tx3"
+            android:textSize="@dimen/syrex3_text_11" />
+
+        <com.meganet.syrex.ui.views.SparklineView
+            android:id="@+id/heroSpark"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/syrex3_line" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="10dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="envios hoje"
+                    android:textColor="@color/syrex3_tx3"
+                    android:textSize="@dimen/syrex3_text_10" />
+
+                <TextView
+                    android:id="@+id/tvHeroEnvios"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="—"
+                    android:textColor="@color/syrex3_tx"
+                    android:textSize="@dimen/syrex3_text_13"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="crédito MT"
+                    android:textColor="@color/syrex3_tx3"
+                    android:textSize="@dimen/syrex3_text_10" />
+
+                <TextView
+                    android:id="@+id/tvHeroCredito"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="—"
+                    android:textColor="@color/syrex3_mint"
+                    android:textSize="@dimen/syrex3_text_13"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

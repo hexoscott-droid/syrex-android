@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.0 · fundo do cabeçalho: cartão escuro com contorno suave -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/syrex3_s1" />
+    <corners android:radius="@dimen/syrex3_radius_18" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/syrex3_line" />
+</shape>

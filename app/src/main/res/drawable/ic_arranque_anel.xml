@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.0 · anel fino em volta da marca no arranque -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp"
+    android:height="132dp"
+    android:viewportWidth="132"
+    android:viewportHeight="132">
+
+    <path
+        android:strokeColor="@color/syrex3_mint"
+        android:strokeWidth="1.2"
+        android:strokeAlpha="0.55"
+        android:fillColor="#00000000"
+        android:pathData="M66,10 A56,56 0 1,1 65.9,10" />
+
+    <path
+        android:strokeColor="@color/syrex3_cyan"
+        android:strokeWidth="1.2"
+        android:strokeAlpha="0.25"
+        android:fillColor="#00000000"
+        android:pathData="M66,18 A48,48 0 1,0 66.1,18" />
+
+</vector>

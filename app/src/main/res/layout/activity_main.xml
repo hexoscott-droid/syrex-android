@@ -1,0 +1,2493 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.0: raiz em FrameLayout para alojar o overlay de arranque animado.
+     O conteúdo antigo fica intacto dentro de appRoot. -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/syrex3_bg">
+
+<LinearLayout
+    android:id="@+id/appRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/syrex3_bg">
+
+    <!-- ==================== CABEÇALHO GLOBAL (v3.0 · cartão) ==================== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="4dp"
+        android:padding="12dp"
+        android:background="@drawable/bg_syrex3_header">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:src="@mipmap/ic_launcher"
+                android:contentDescription="@string/app_name" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="@color/syrex_on_surface"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.05" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="1dp">
+
+                    <View
+                        android:id="@+id/dotOnline"
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:background="@color/syrex_offline" />
+
+                    <TextView
+                        android:id="@+id/tvOnlineStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="Offline"
+                        android:textColor="@color/syrex_offline"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.08" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/btnVoiceToggle"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:padding="6dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_voice_on"
+                android:contentDescription="Voz" />
+
+            <ImageView
+                android:id="@+id/btnSettings"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:padding="6dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_settings"
+                android:contentDescription="Definições" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvDeviceId"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_syrex3_pill_soft"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
+            android:text="DEV-XXXXXXXX"
+            android:textColor="@color/syrex3_mint"
+            android:textSize="10sp"
+            android:maxLines="2"
+            android:lineSpacingExtra="1dp"
+            android:fontFamily="monospace"
+            android:contentDescription="Device ID e estado do vínculo — toca para emparelhar" />
+    </LinearLayout>
+
+    <!-- ==================== ÁREA DE CONTEÚDO ==================== -->
+    <FrameLayout
+        android:id="@+id/contentFrame"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- ========== ABA 1 — OPERAÇÃO ========== -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/contentOperacao"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:background="@color/syrex3_bg">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <!-- ═══════════════ CARTÃO PRINCIPAL (v3.0 · protótipo) ═══════════════ -->
+                <include layout="@layout/view_hero_sim" />
+
+                <!-- 3.2 · POR CONFIRMAR: só aparece com pedidos indeterminados -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardPorConfirmar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:visibility="gone"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    app:cardBackgroundColor="@color/syrex3_s2"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/syrex3_amber"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:padding="12dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvPorConfirmarTitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="por confirmar"
+                                android:textColor="@color/syrex3_amber"
+                                android:textSize="11sp"
+                                android:letterSpacing="0.12"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvPorConfirmarSub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="—"
+                                android:textColor="@color/syrex3_tx2"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="ver →"
+                            android:textColor="@color/syrex3_mint"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ═══════════════ SIM STATUS (v3.0) ═══════════════ -->
+                <include
+                    android:id="@+id/cardSimStatus"
+                    layout="@layout/view_sim_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <!-- ═══════════════ LIVE (v2.5) ═══════════════ -->
+                <include
+                    android:id="@+id/cardLive"
+                    layout="@layout/view_live_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <!-- ALERTAS / ACÇÕES PENDENTES (só visível quando existe algo a resolver) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardAtencaoHome"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:visibility="gone"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    app:cardBackgroundColor="@color/syrex3_s2"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex_warning"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:padding="12dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvAtencaoTitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="ATENÇÃO"
+                                android:textColor="@color/syrex_warning"
+                                android:textSize="11sp"
+                                android:letterSpacing="0.1"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvAtencaoDetalhe"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:text="—"
+                                android:textColor="@color/syrex_on_surface"
+                                android:textSize="12sp"
+                                android:lineSpacingExtra="2dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvAtencaoAcao"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Abrir"
+                            android:textColor="@color/syrex_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- SINTONIA COM O BOT · 3.2: escondido no Início (o estado vive em Sistema) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardBotSync"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="10dp">
+
+                        <View
+                            android:id="@+id/dotBotSync"
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:background="@color/syrex_offline" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="10dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvBotSyncTitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="SINTONIA COM O BOT"
+                                android:textColor="@color/syrex_on_surface_variant"
+                                android:textSize="10sp"
+                                android:letterSpacing="0.12"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvBotSyncStatus"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="WS: — · Heartbeat: —"
+                                android:textColor="@color/syrex_on_surface"
+                                android:textSize="12sp"
+                                android:maxLines="2"
+                                android:ellipsize="end" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSyncBot"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:minWidth="0dp"
+                            android:paddingHorizontal="12dp"
+                            android:text="Sync"
+                            android:textSize="11sp"
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- MOTOR -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardMotor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1.5dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="MOTOR"
+                                android:textColor="@color/syrex_on_surface_variant"
+                                android:textSize="11sp"
+                                android:letterSpacing="0.15"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvMotorSince"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="—"
+                                android:textColor="@color/syrex_on_surface_variant"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <!-- 3.2 · motor: anel + o que está a fazer agora (estado real) -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginTop="6dp">
+
+                            <com.meganet.syrex.ui.views.RingProgressView
+                                android:id="@+id/motorRing"
+                                android:layout_width="52dp"
+                                android:layout_height="52dp" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvMotorTexto"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="à escuta"
+                                    android:textColor="@color/syrex3_tx"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvMotorRef"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
+                                    android:text="sem pedido em curso"
+                                    android:textColor="@color/syrex3_tx3"
+                                    android:textSize="11sp"
+                                    android:fontFamily="monospace" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginTop="8dp">
+
+                            <TextView
+                                android:id="@+id/tvMotorStatus"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="● INACTIVO"
+                                android:textColor="@color/syrex_error"
+                                android:textSize="18sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnMotorToggle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="LIGAR"
+                            app:cornerRadius="10dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnResetContadores"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:visibility="gone"
+                            android:text="Reset Contadores"
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ═══════════════ 3.2 · L4 — ÚLTIMAS 24 HORAS ═══════════════ -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="ÚLTIMAS 24 HORAS"
+                        android:textColor="@color/syrex3_tx3"
+                        android:textSize="10sp"
+                        android:letterSpacing="0.1"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvLink24h"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="4dp"
+                        android:text="ver tudo"
+                        android:textColor="@color/syrex3_cyan"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <com.meganet.syrex.ui.views.RibbonView
+                            android:id="@+id/homeRibbon"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:layout_marginTop="2dp" />
+
+                        <!-- 3.3 · estado vazio honesto da fita de 24 h -->
+                        <TextView
+                            android:id="@+id/tv24hVazio"
+                            android:layout_width="match_parent"
+                            android:layout_height="52dp"
+                            android:gravity="center"
+                            android:text="sem envios nas últimas 24 horas"
+                            android:textColor="@color/syrex3_tx3"
+                            android:textSize="11sp"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/homeEixo0"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="—"
+                                android:textColor="@color/syrex3_tx3"
+                                android:textSize="9sp"
+                                android:fontFamily="monospace" />
+
+                            <TextView
+                                android:id="@+id/homeEixo1"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:text="—"
+                                android:textColor="@color/syrex3_tx3"
+                                android:textSize="9sp"
+                                android:fontFamily="monospace" />
+
+                            <TextView
+                                android:id="@+id/homeEixo2"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:text="—"
+                                android:textColor="@color/syrex3_tx3"
+                                android:textSize="9sp"
+                                android:fontFamily="monospace" />
+
+                            <TextView
+                                android:id="@+id/homeEixo3"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:text="—"
+                                android:textColor="@color/syrex3_tx3"
+                                android:textSize="9sp"
+                                android:fontFamily="monospace" />
+
+                            <TextView
+                                android:id="@+id/homeEixo4"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="end"
+                                android:text="agora"
+                                android:textColor="@color/syrex3_tx3"
+                                android:textSize="9sp"
+                                android:fontFamily="monospace" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ═══════════════ 3.2 · L4 — PEDIDOS RECENTES ═══════════════ -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="8dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="PEDIDOS RECENTES"
+                        android:textColor="@color/syrex3_tx3"
+                        android:textSize="10sp"
+                        android:letterSpacing="0.1"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvLinkFila"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="4dp"
+                        android:text="fila"
+                        android:textColor="@color/syrex3_cyan"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/boxRecentesHome"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/tvRecentesVazio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="10dp"
+                    android:visibility="gone"
+                    android:text="sem pedidos nas últimas 24 horas"
+                    android:textColor="@color/syrex3_tx3"
+                    android:textSize="11sp" />
+
+                <!-- SALDOS · 3.2: escondido no Início (os cartões vivem na aba Saldos) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSaldosInicio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="SALDOS DOS SIMS"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="11sp"
+                            android:letterSpacing="0.15"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="10dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="12dp"
+                                android:layout_marginEnd="5dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:gravity="center_vertical">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:text="SIM 1"
+                                        android:textColor="@color/syrex_on_surface_variant"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold" />
+
+                                    <View
+                                        android:id="@+id/dotSim1"
+                                        android:layout_width="8dp"
+                                        android:layout_height="8dp"
+                                        android:background="@color/syrex_offline" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tvSim1Mb"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:text="—"
+                                    android:textColor="@color/syrex_primary"
+                                    android:textSize="22sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="MB"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="9sp" />
+
+                                <TextView
+                                    android:id="@+id/tvSim1Mt"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:text="— MT"
+                                    android:textColor="@color/syrex_success"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:id="@+id/tvSim1Credito"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:text="Crédito"
+                                    android:textColor="@color/syrex_success"
+                                    android:textSize="9sp"
+                                    android:textStyle="bold"
+                                    android:letterSpacing="0.1"
+                                    android:visibility="gone" />
+
+                                <TextView
+                                    android:id="@+id/tvSim1Count"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:text="0/10"
+                                    android:textColor="@color/syrex_on_surface"
+                                    android:textSize="11sp"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:id="@+id/tvSim1Age"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:text="desconhecido"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="9sp" />
+
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="12dp"
+                                android:layout_marginStart="5dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    android:gravity="center_vertical">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:text="SIM 2"
+                                        android:textColor="@color/syrex_on_surface_variant"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold" />
+
+                                    <View
+                                        android:id="@+id/dotSim2"
+                                        android:layout_width="8dp"
+                                        android:layout_height="8dp"
+                                        android:background="@color/syrex_offline" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:id="@+id/tvSim2Mb"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:text="—"
+                                    android:textColor="@color/syrex_primary"
+                                    android:textSize="22sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="MB"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="9sp" />
+
+                                <TextView
+                                    android:id="@+id/tvSim2Mt"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:text="— MT"
+                                    android:textColor="@color/syrex_success"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:id="@+id/tvSim2Credito"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:text="Crédito"
+                                    android:textColor="@color/syrex_success"
+                                    android:textSize="9sp"
+                                    android:textStyle="bold"
+                                    android:letterSpacing="0.1"
+                                    android:visibility="gone" />
+
+                                <TextView
+                                    android:id="@+id/tvSim2Count"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:text="0/10"
+                                    android:textColor="@color/syrex_on_surface"
+                                    android:textSize="11sp"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:id="@+id/tvSim2Age"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:text="desconhecido"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="9sp" />
+
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="4dp">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnConsultarSim1"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="5dp"
+                                android:text="Consultar"
+                                android:textSize="11sp"
+                                app:cornerRadius="8dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnConsultarSim2"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="5dp"
+                                android:text="Consultar"
+                                android:textSize="11sp"
+                                app:cornerRadius="8dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="Adicionar saldo:"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="11sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="4dp">
+
+                            <Spinner
+                                android:id="@+id/spinnerSim"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="5dp"
+                                android:background="@color/syrex3_s2"
+                                android:paddingHorizontal="8dp" />
+
+                            <Spinner
+                                android:id="@+id/spinnerTipo"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="0.7"
+                                android:layout_marginEnd="5dp"
+                                android:background="@color/syrex3_s2"
+                                android:paddingHorizontal="8dp" />
+
+                            <EditText
+                                android:id="@+id/etAdicionarMb"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="5dp"
+                                android:background="@color/syrex3_s2"
+                                android:hint="Valor"
+                                android:inputType="numberDecimal"
+                                android:paddingHorizontal="10dp"
+                                android:paddingVertical="10dp"
+                                android:textColor="@color/syrex_on_surface"
+                                android:textColorHint="@color/syrex_on_surface_variant"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnAdicionarMb"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="+ Add"
+                                android:textSize="12sp"
+                                app:cornerRadius="8dp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRefreshBalance"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Actualizar saldos"
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ÚLTIMA OPERAÇÃO · 3.2: escondido no Início (o histórico vive em Pedidos) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardUltimaOperacao"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/syrex3_s2"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="0dp">
+
+                    <TextView
+                        android:id="@+id/tvUltimaOperacao"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="12dp"
+                        android:text="Sem operações hoje"
+                        android:textColor="@color/syrex_on_surface"
+                        android:textSize="11sp"
+                        android:fontFamily="monospace"
+                        android:lineSpacingMultiplier="1.3" />
+                </com.google.android.material.card.MaterialCardView>
+
+
+                <!-- v3.0 · botão verde no fim do conteúdo: não tapa nenhum cartão -->
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/fabAddSaldo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:src="@drawable/ic_action_transfer"
+                    android:contentDescription="Adicionar saldo"
+                    app:fabSize="normal"
+                    app:backgroundTint="@color/syrex_primary"
+                    app:tint="@color/syrex_on_primary"
+                    app:borderWidth="0dp" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- ========== ABA 2 — PEDIDOS ========== -->
+        <LinearLayout
+            android:id="@+id/contentPedidos"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:orientation="vertical"
+            android:background="@color/syrex3_bg">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="FILA DE PEDIDOS"
+                        android:textColor="@color/syrex_on_surface_variant"
+                        android:textSize="11sp"
+                        android:letterSpacing="0.15"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnLimparPedidos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="6dp"
+                        android:text="Limpar"
+                        android:textColor="@color/syrex_error"
+                        android:textSize="11sp"
+                        android:contentDescription="Limpar pedidos" />
+
+                    <TextView
+                        android:id="@+id/btnVerTodosPedidos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:padding="6dp"
+                        android:text="Actualizar"
+                        android:textColor="@color/syrex_primary"
+                        android:textSize="11sp"
+                        android:contentDescription="Actualizar pedidos" />
+                </LinearLayout>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipFiltroPedidos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:singleSelection="true"
+                    app:selectionRequired="true"
+                    app:chipSpacingHorizontal="6dp">
+
+                    <!-- 3.3 · "Tudo" no período, para não colidir com "Todos" no estado -->
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipTodos"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tudo"
+                        android:checked="true" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipHoje"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hoje" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipSemana"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Semana" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMes"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Mês" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <!-- Pesquisa rápida por número, ref ou motivo -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="10dp">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_action_consulta"
+                            app:tint="@color/syrex3_tx3"
+                            android:contentDescription="Pesquisar" />
+
+                        <EditText
+                            android:id="@+id/etPesquisaPedidos"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            android:background="@android:color/transparent"
+                            android:hint="Pesquisar número, ref ou erro..."
+                            android:imeOptions="actionSearch"
+                            android:inputType="textNoSuggestions"
+                            android:maxLines="1"
+                            android:textColor="@color/syrex_on_surface"
+                            android:textColorHint="@color/syrex_on_surface_variant"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/btnLimparPesquisa"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:padding="6dp"
+                            android:text="Limpar"
+                            android:textColor="@color/syrex3_tx2"
+                            android:textSize="11sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Filtros rápidos por estado -->
+                <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipFiltroStatusPedidos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        app:singleSelection="true"
+                        app:selectionRequired="true"
+                        app:chipSpacingHorizontal="4dp"
+                        app:chipSpacingVertical="4dp">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipStatusTodos"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Todos"
+                            android:textSize="10sp"
+                            android:checked="true" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipStatusOk"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="OK"
+                            android:textSize="10sp" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipStatusErro"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Falhas"
+                            android:textSize="10sp" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipStatusIndet"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Indet."
+                            android:textSize="10sp" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipStatusFila"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Curso"
+                            android:textSize="10sp" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <!-- Resumo rápido KPI dos pedidos filtrados -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardResumoPedidos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="10dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <TextView
+                        android:id="@+id/tvResumoPedidos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="7dp"
+                        android:text="0 pedidos"
+                        android:textColor="@color/syrex_on_surface_variant"
+                        android:textSize="11sp"
+                        android:fontFamily="monospace" />
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvPedidosList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="32dp"
+                android:gravity="center"
+                android:text="(sem pedidos)"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="12sp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPedidos"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:paddingHorizontal="12dp"
+                android:clipToPadding="false"
+                android:paddingBottom="12dp" />
+        </LinearLayout>
+
+        <!-- ========== ABA 3 — ESTATÍSTICAS ========== -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/contentEstatisticas"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:fillViewport="true"
+            android:background="@color/syrex3_bg">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="RESUMO DE HOJE"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="11sp"
+                            android:letterSpacing="0.15"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="10dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="12dp"
+                                android:layout_marginEnd="5dp">
+
+                                <TextView
+                                    android:id="@+id/tvTotalMb"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="0"
+                                    android:textColor="@color/syrex_primary"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="MB transferido"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="12dp"
+                                android:layout_marginStart="5dp">
+
+                                <TextView
+                                    android:id="@+id/tvPedidosCount"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="0 / 0"
+                                    android:textColor="@color/syrex_primary"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="pedidos"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="6dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="12dp"
+                                android:layout_marginEnd="5dp">
+
+                                <TextView
+                                    android:id="@+id/tvOkCount"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="0"
+                                    android:textColor="@color/syrex_success"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="sucessos"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="12dp"
+                                android:layout_marginStart="5dp">
+
+                                <TextView
+                                    android:id="@+id/tvFailCount"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="0"
+                                    android:textColor="@color/syrex_error"
+                                    android:textSize="20sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="falhas"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/progressLimit"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:progress="0"
+                            app:indicatorColor="@color/syrex_primary"
+                            app:trackColor="@color/syrex3_s2"
+                            app:trackCornerRadius="4dp" />
+
+                        <TextView
+                            android:id="@+id/tvLimitRemaining"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="Restam: —"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="ATIVIDADE POR TIPO"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="11sp"
+                            android:letterSpacing="0.15"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginTop="10dp">
+
+                            <com.meganet.syrex.ui.DonutChartView
+                                android:id="@+id/donutChart"
+                                android:layout_width="140dp"
+                                android:layout_height="140dp" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="12dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/tvLegendaDiario"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Diário 0 (0%)"
+                                    android:textColor="@color/syrex_primary"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold"
+                                    android:paddingVertical="4dp" />
+
+                                <TextView
+                                    android:id="@+id/tvLegendaSemanal"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Semanal 0 (0%)"
+                                    android:textColor="@color/syrex_info"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold"
+                                    android:paddingVertical="4dp" />
+
+                                <TextView
+                                    android:id="@+id/tvLegendaMensal"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Mensal 0 (0%)"
+                                    android:textColor="@color/syrex_warning"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold"
+                                    android:paddingVertical="4dp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="USO DE SIMs"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="11sp"
+                            android:letterSpacing="0.15"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="10dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="SIM 1"
+                                android:textColor="@color/syrex_on_surface"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvUsoSim1"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0/10 (0%)"
+                                android:textColor="@color/syrex_on_surface_variant"
+                                android:textSize="11sp"
+                                android:fontFamily="monospace" />
+                        </LinearLayout>
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/progressSim1"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:progress="0"
+                            app:indicatorColor="@color/syrex_primary"
+                            app:trackColor="@color/syrex3_s2"
+                            app:trackCornerRadius="4dp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="12dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="SIM 2"
+                                android:textColor="@color/syrex_on_surface"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvUsoSim2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0/10 (0%)"
+                                android:textColor="@color/syrex_on_surface_variant"
+                                android:textSize="11sp"
+                                android:fontFamily="monospace" />
+                        </LinearLayout>
+
+                        <com.google.android.material.progressindicator.LinearProgressIndicator
+                            android:id="@+id/progressSim2"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:progress="0"
+                            app:indicatorColor="@color/syrex_success"
+                            app:trackColor="@color/syrex3_s2"
+                            app:trackCornerRadius="4dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- PERFORMANCE DE HOJE + COMPARAÇÃO ONTEM (v3.5) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PERFORMANCE DE HOJE"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="11sp"
+                            android:letterSpacing="0.15"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="10dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="10dp"
+                                android:layout_marginEnd="4dp">
+
+                                <TextView
+                                    android:id="@+id/tvStatsTaxaSucesso"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="—"
+                                    android:textColor="@color/syrex_success"
+                                    android:textSize="18sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="taxa de sucesso"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="10dp"
+                                android:layout_marginStart="4dp">
+
+                                <TextView
+                                    android:id="@+id/tvStatsTempoMedio"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="—"
+                                    android:textColor="@color/syrex_accent"
+                                    android:textSize="18sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="tempo médio"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="10sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvStatsDetalhesVelocidade"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Mais rápido: — · Mais lento: — · Volume: 0.00 GB"
+                            android:textColor="@color/syrex_on_surface"
+                            android:textSize="12sp"
+                            android:lineSpacingExtra="2dp" />
+
+                        <TextView
+                            android:id="@+id/tvStatsComparacaoOntem"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Comparação vs ontem: —"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="11sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnExportarResumoDiario"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Copiar resumo diário (WhatsApp)"
+                            android:textSize="12sp"
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- TOP MOTIVOS DE FALHA DE HOJE (v3.5) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="TOP MOTIVOS DE FALHA (HOJE)"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="11sp"
+                            android:letterSpacing="0.15"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTopErrosHoje"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Zero falhas hoje — operação limpa!"
+                            android:textColor="@color/syrex_success"
+                            android:textSize="12sp"
+                            android:lineSpacingExtra="3dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- ========== ABA 4 — SISTEMA ========== -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/contentSistema"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:fillViewport="true"
+            android:background="@color/syrex3_bg">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <!-- v3.0 · anel de saúde: 4 canais reais (rede, acessib., licença, motor) -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginBottom="10dp">
+
+                            <com.meganet.syrex.ui.views.RingProgressView
+                                android:id="@+id/sistemaRing"
+                                android:layout_width="88dp"
+                                android:layout_height="88dp" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="14dp"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/TextAppearance.Syrex3.Section"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="saúde do sistema" />
+
+                                <TextView
+                                    android:id="@+id/tvSistemaSaude"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="A verificar…"
+                                    android:textColor="@color/syrex3_tx"
+                                    android:textSize="18sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvSistemaSaudeSub"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:text="4 canais do bot"
+                                    android:textColor="@color/syrex3_tx3"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <!-- 3.2 · CANAIS DO BOT: estado real da ligação, não estados locais -->
+                        <TextView
+                            style="@style/TextAppearance.Syrex3.Section"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="canais do bot" />
+
+                        <LinearLayout
+                            android:id="@+id/boxCanaisBot"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:orientation="vertical" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="6dp"
+                            android:background="@color/syrex3_line" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_marginTop="10dp">
+
+                            <View
+                                android:id="@+id/dotSistema"
+                                android:layout_width="10dp"
+                                android:layout_height="10dp"
+                                android:background="@color/syrex_offline" />
+
+                            <TextView
+                                android:id="@+id/tvSistemaStatus"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="8dp"
+                                android:text="A verificar…"
+                                android:textColor="@color/syrex_on_surface_variant"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- 3.2 · DISPOSITIVO: rede, bateria, memória (estado local) -->
+                        <TextView
+                            style="@style/TextAppearance.Syrex3.Section"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="dispositivo" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:layout_marginTop="6dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="10dp"
+                                android:layout_marginEnd="4dp">
+
+                                <ImageView
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:src="@drawable/ic_action_poll"
+                                    app:tint="@color/syrex_primary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="REDE"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="9sp"
+                                    android:letterSpacing="0.1"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvRedeStatus"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="—"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="10dp"
+                                android:layout_marginHorizontal="4dp">
+
+                                <ImageView
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:src="@drawable/ic_nav_operacao"
+                                    app:tint="@color/syrex_warning" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="BATERIA"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="9sp"
+                                    android:letterSpacing="0.1"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvBateriaStatus"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="—%"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical"
+                                android:background="@color/syrex3_s2"
+                                android:padding="10dp"
+                                android:layout_marginStart="4dp">
+
+                                <ImageView
+                                    android:layout_width="20dp"
+                                    android:layout_height="20dp"
+                                    android:src="@drawable/ic_nav_sistema"
+                                    app:tint="@color/syrex_success" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="MEMÓRIA"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="9sp"
+                                    android:letterSpacing="0.1"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvMemoriaStatus"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="—"
+                                    android:textColor="@color/syrex_on_surface_variant"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvSistemaInfo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:padding="8dp"
+                            android:background="@color/syrex3_s2"
+                            android:text="Motor: — · Acessib.: — · Licença: — · WS: —"
+                            android:textColor="@color/syrex_on_surface_variant"
+                            android:textSize="10sp"
+                            android:fontFamily="monospace"
+                            android:lineSpacingMultiplier="1.3" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- 3.2 · L7 — o caso que já não acontece -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="O CASO QUE JÁ NÃO ACONTECE"
+                            android:textColor="@color/syrex3_tx3"
+                            android:textSize="10sp"
+                            android:letterSpacing="0.12"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvCasoJaNaoTitulo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="ainda não aconteceu aqui"
+                            android:textColor="@color/syrex3_tx"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvCasoJaNaoTexto"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="quando a operadora devolve o mesmo erro duas vezes, a app pára e não insiste."
+                            android:textColor="@color/syrex3_tx2"
+                            android:textSize="11sp"
+                            android:lineSpacingMultiplier="1.35" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="parados"
+                                    android:textColor="@color/syrex3_tx3"
+                                    android:textSize="9sp"
+                                    android:letterSpacing="0.1"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvCasoJaNaoContagem"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="—"
+                                    android:textColor="@color/syrex3_tx"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="último"
+                                    android:textColor="@color/syrex3_tx3"
+                                    android:textSize="9sp"
+                                    android:letterSpacing="0.1"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvCasoJaNaoUltimo"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="—"
+                                    android:textColor="@color/syrex3_tx"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold"
+                                    android:fontFamily="monospace" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="REGISTO AO VIVO"
+                                android:textColor="@color/syrex_on_surface_variant"
+                                android:textSize="11sp"
+                                android:letterSpacing="0.15"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/btnCopyLogs"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:padding="6dp"
+                                android:text="Copiar"
+                                android:textSize="11sp"
+                                android:textColor="@color/syrex3_mint" />
+
+                            <TextView
+                                android:id="@+id/btnShareLogs"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:padding="6dp"
+                                android:text="Partilhar"
+                                android:textSize="11sp"
+                                android:textColor="@color/syrex3_mint" />
+                        </LinearLayout>
+
+                        <!-- 3.2 · L7 — janela fixa de ~190 dp, com deslocamento automático -->
+                        <ScrollView
+                            android:id="@+id/scrollRegisto"
+                            android:layout_width="match_parent"
+                            android:layout_height="190dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@color/syrex3_s2"
+                            android:fillViewport="true"
+                            android:scrollbars="vertical">
+
+                            <TextView
+                                android:id="@+id/tvStatus"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:padding="10dp"
+                                android:text="pronto"
+                                android:textColor="@color/syrex_on_surface"
+                                android:textSize="11sp"
+                                android:fontFamily="monospace"
+                                android:lineSpacingMultiplier="1.4" />
+                        </ScrollView>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- ERROS RECENTES (v2.5) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    app:cardBackgroundColor="@color/syrex3_s1"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="@color/syrex3_line"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="14dp"
+                        android:gravity="center_vertical">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="ERROS RECENTES"
+                                android:textColor="@color/syrex_on_surface_variant"
+                                android:textSize="11sp"
+                                android:letterSpacing="0.15"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvErrosCardSubtitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:text="Timeouts, recusas, indeterminados"
+                                android:textColor="@color/syrex_on_surface"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnVerErros"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Ver"
+                            android:textColor="@color/syrex_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="4dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDiagnosticoSistema"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="4dp"
+                        android:text="Diagnóstico"
+                        android:textSize="12sp"
+                        app:icon="@drawable/ic_action_diagnostico"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
+                        app:cornerRadius="10dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExecutar"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="4dp"
+                        android:text="Executar"
+                        android:textSize="12sp"
+                        app:icon="@drawable/ic_action_poll"
+                        app:iconGravity="textStart"
+                        app:iconPadding="6dp"
+                        app:iconSize="18dp"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- ===== ABA SALDOS (v2.2) ===== -->
+<!-- ===== ABA DIAGNÓSTICO (v2.2) ===== -->
+
+        <include layout="@layout/content_tab_saldos" />
+        <include layout="@layout/content_tab_suporte" />
+        <include layout="@layout/content_tab_diagnostico" />
+
+    </FrameLayout>
+
+    
+    
+    <!-- ==================== BOTTOM NAV ==================== -->
+    <LinearLayout
+        android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:background="@color/syrex3_s1"
+        android:elevation="8dp"
+        android:paddingHorizontal="1dp">
+
+        <TextView
+            android:id="@+id/navOperacao"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:drawableTop="@drawable/ic_nav_operacao"
+            android:drawableTint="@color/syrex_primary"
+            android:drawablePadding="1dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="4dp"
+            android:text="Operação"
+            android:textColor="@color/syrex_primary"
+            android:textSize="8sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/navPedidos"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:drawableTop="@drawable/ic_nav_pedidos"
+            android:drawableTint="@color/syrex_on_surface_variant"
+            android:drawablePadding="1dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="4dp"
+            android:text="Pedidos"
+            android:textColor="@color/syrex_on_surface_variant"
+            android:textSize="8sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/navSaldos"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:drawableTop="@drawable/ic_nav_saldos"
+            android:drawableTint="@color/syrex_on_surface_variant"
+            android:drawablePadding="1dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="4dp"
+            android:text="Saldos"
+            android:textColor="@color/syrex_on_surface_variant"
+            android:textSize="8sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/navSuporte"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:drawableTop="@drawable/ic_nav_suporte"
+            android:drawableTint="@color/syrex_on_surface_variant"
+            android:drawablePadding="1dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="4dp"
+            android:text="Suporte"
+            android:textColor="@color/syrex_on_surface_variant"
+            android:textSize="8sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/navSistema"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:drawableTop="@drawable/ic_nav_sistema"
+            android:drawableTint="@color/syrex_on_surface_variant"
+            android:drawablePadding="1dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="4dp"
+            android:text="Sistema"
+            android:textColor="@color/syrex_on_surface_variant"
+            android:textSize="8sp"
+            android:maxLines="1" />
+
+
+    </LinearLayout>
+
+</LinearLayout>
+
+    <!-- ==================== OVERLAY DE ARRANQUE (v3.0) ==================== -->
+    <FrameLayout
+        android:id="@+id/splashOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/syrex3_bg"
+        android:clickable="true"
+        android:focusable="true">
+
+        <com.meganet.syrex.ui.views.RingProgressView
+            android:id="@+id/splashRing"
+            android:layout_width="132dp"
+            android:layout_height="132dp"
+            android:layout_gravity="center"
+            android:alpha="0" />
+
+        <ImageView
+            android:id="@+id/splashLogo"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_gravity="center"
+            android:alpha="0"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_launcher_foreground" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="196dp"
+            android:orientation="vertical"
+            android:gravity="center">
+
+            <TextView
+                android:id="@+id/splashWord"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0"
+                android:letterSpacing="0.28"
+                android:text="SYREX"
+                android:textColor="@color/syrex3_tx"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/splashSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:alpha="0"
+                android:text="Meganet · executor"
+                android:textColor="@color/syrex3_tx3"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+</FrameLayout>

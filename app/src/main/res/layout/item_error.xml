@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardErro"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/syrex3_s1"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/syrex3_line"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- Faixa lateral colorida por categoria -->
+        <View
+            android:id="@+id/viewErroRibbon"
+            android:layout_width="4dp"
+            android:layout_height="match_parent"
+            android:background="@color/syrex_error" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+        <!-- Header: tempo + ref + atalhos -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvErroTempo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="14:32:18"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="10sp"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/tvErroRef"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="JOB_..."
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="10sp"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:ellipsize="middle" />
+
+            <TextView
+                android:id="@+id/btnErroTimeline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:text="Ver"
+                android:textSize="14sp"
+                android:contentDescription="Ver timeline" />
+
+            <TextView
+                android:id="@+id/btnErroCopiar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:text="Copiar"
+                android:textSize="14sp"
+                android:contentDescription="Copiar erro" />
+        </LinearLayout>
+
+        <!-- Contexto do pedido (SIM · Número · MB · Passo) -->
+        <TextView
+            android:id="@+id/tvErroContexto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="SIM 1 · 258 84 ... · 512 MB"
+            android:textColor="@color/syrex_accent"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+
+        <!-- Título -->
+        <TextView
+            android:id="@+id/tvErroTitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Timeout no passo 3"
+            android:textColor="@color/syrex_error"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Detalhe -->
+        <TextView
+            android:id="@+id/tvErroDetalhe"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="..."
+            android:textColor="@color/syrex_on_surface_variant"
+            android:textSize="12sp"
+            android:lineSpacingMultiplier="1.4" />
+
+        <!-- Ecrã capturado -->
+        <TextView
+            android:id="@+id/tvEcraHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="ECRÃ CAPTURADO"
+            android:textColor="@color/syrex_on_surface_variant"
+            android:textSize="9sp"
+            android:letterSpacing="0.15"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvEcraCapturado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="#000000"
+            android:fontFamily="monospace"
+            android:lineSpacingMultiplier="1.5"
+            android:padding="12dp"
+            android:text="..."
+            android:textColor="#C8D2DC"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+        <!-- Sugestão -->
+        <LinearLayout
+            android:id="@+id/boxSugestao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@color/syrex3_s2"
+            android:padding="10dp"
+            android:orientation="horizontal"
+            android:gravity="top"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textSize="14sp"
+                android:layout_marginEnd="8dp" />
+
+            <TextView
+                android:id="@+id/tvErroSugestao"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="..."
+                android:textColor="@color/syrex_on_surface"
+                android:textSize="11sp"
+                android:lineSpacingMultiplier="1.4" />
+        </LinearLayout>
+
+        <!-- Botões -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnErroPrimaria"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="↻ Retry"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnErroSecundaria"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:text="Perfil"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
+        </LinearLayout>
+        </LinearLayout>
+    </LinearLayout> <!-- Fim container ribbon erro -->
+</com.google.android.material.card.MaterialCardView>

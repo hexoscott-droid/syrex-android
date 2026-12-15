@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ══════ v3.0 · estilos do novo sistema visual (aditivo) ══════ -->
+
+    <style name="Widget.Syrex3.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/syrex3_s1</item>
+        <item name="cardCornerRadius">@dimen/syrex3_radius_18</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/syrex3_line</item>
+        <item name="strokeWidth">@dimen/syrex3_stroke</item>
+    </style>
+
+    <style name="TextAppearance.Syrex3.Section" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">@dimen/syrex3_text_10</item>
+        <item name="android:textColor">@color/syrex3_tx3</item>
+        <item name="android:letterSpacing">0.14</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="TextAppearance.Syrex3.Big" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textSize">@dimen/syrex3_text_42</item>
+        <item name="android:textColor">@color/syrex3_tx</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style name="Widget.Syrex3.Pill" parent="">
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textSize">@dimen/syrex3_text_10</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/syrex3_mint</item>
+    </style>
+
+    <!-- ══════ v3.0 · botões de acção: altura, contorno e texto iguais ══════ -->
+    <!-- Sem insets: o contorno desenha-se em todo o botão, por isso todos ficam iguais. -->
+
+    <style name="Widget.Syrex3.Action" parent="Widget.Material3.Button">
+        <item name="android:layout_height">76dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <style name="Widget.Syrex3.Action.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_height">76dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <style name="Widget.Syrex3.Action.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_height">76dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="strokeColor">@color/syrex3_line2</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">20dp</item>
+    </style>
+
+    <style name="Widget.Syrex3.NavItem" parent="">
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:drawablePadding">3dp</item>
+        <item name="android:textSize">@dimen/syrex3_text_9</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+</resources>

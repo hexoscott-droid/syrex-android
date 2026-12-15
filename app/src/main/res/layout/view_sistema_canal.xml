@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3.2 · uma linha de canal do bot (Sistema). Inflada 4× por MainActivity.
+     O ponto, o nome, a sub-linha e a idade são preenchidos no código, com estado real. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingVertical="7dp">
+
+    <View
+        android:id="@+id/dotCanal"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:background="@color/syrex3_s3" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="10dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvCanalNome"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="canal"
+            android:textColor="@color/syrex3_tx"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvCanalSub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="—"
+            android:textColor="@color/syrex3_tx3"
+            android:textSize="10sp"
+            android:fontFamily="monospace" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvCanalIdade"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="sem dados"
+        android:textColor="@color/syrex3_tx3"
+        android:textSize="10sp" />
+</LinearLayout>

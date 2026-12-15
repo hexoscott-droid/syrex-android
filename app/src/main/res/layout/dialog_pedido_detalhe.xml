@@ -1,0 +1,623 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fillViewport="true">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/dlgCardIcone"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            app:cardCornerRadius="26dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <TextView
+                android:id="@+id/dlgIcone"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/dlgRef"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="REF_..."
+                android:textColor="@color/syrex_on_surface"
+                android:textSize="13sp"
+                android:fontFamily="monospace"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="middle" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/dlgCardBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:cardCornerRadius="10dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <TextView
+                    android:id="@+id/dlgBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:text="Sucesso"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="12dp"
+        android:background="@color/syrex3_line" />
+
+    <!-- 3.2 · L2 — prova do envio: o que a app registou neste telefone -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        app:cardBackgroundColor="@color/syrex3_s2"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/syrex3_line"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PROVA DO ENVIO"
+                android:textColor="@color/syrex3_tx3"
+                android:textSize="9sp"
+                android:letterSpacing="0.14"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="referência"
+                    android:textColor="@color/syrex3_tx2"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/dlgProvaRef"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="—"
+                    android:textColor="@color/syrex3_tx"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="hora"
+                    android:textColor="@color/syrex3_tx2"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/dlgProvaHora"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="—"
+                    android:textColor="@color/syrex3_tx"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="resultado"
+                    android:textColor="@color/syrex3_tx2"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/dlgProvaResultado"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="—"
+                    android:textColor="@color/syrex3_tx"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace" />
+            </LinearLayout>
+
+            <!-- 3.3 · a prova que faltava: o que a operadora respondeu e o que o saldo fez -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="resposta da operadora"
+                    android:textColor="@color/syrex3_tx2"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/dlgProvaResposta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="—"
+                    android:textColor="@color/syrex3_tx"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="saldo"
+                    android:textColor="@color/syrex3_tx2"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/dlgProvaSaldo"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:gravity="end"
+                    android:text="—"
+                    android:textColor="@color/syrex3_tx"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="registo local da app · o comprovativo final é o SMS da operadora"
+                android:textColor="@color/syrex3_tx3"
+                android:textSize="9sp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Descrição -->
+    <TextView
+        android:id="@+id/dlgDescricao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Transferência de 600 MB"
+        android:textColor="@color/syrex_on_surface"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- Info operacional -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="12dp"
+        android:background="@color/syrex3_s2"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="SIM"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dlgSim"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SIM 1"
+                android:textColor="@color/syrex_on_surface"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Número"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dlgNumero"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="258 84 967 8637"
+                android:textColor="@color/syrex_on_surface"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Volume"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dlgVolume"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="600 MB"
+                android:textColor="@color/syrex_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/dlgLinhaPreco"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Preço"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dlgPreco"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="100 MT"
+                android:textColor="@color/syrex_success"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Datas + tentativa -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="10dp"
+        android:background="@color/syrex3_s2"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Criado em"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dlgCriadoEm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="14:28"
+                android:textColor="@color/syrex_on_surface"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/dlgLinhaConcluido"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Concluído em"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dlgConcluidoEm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="14:29"
+                android:textColor="@color/syrex_on_surface"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/dlgLinhaDuracao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Duração"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dlgDuracao"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="11.4s"
+                android:textColor="@color/syrex_accent"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Tentativa"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dlgTentativa"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="1"
+                android:textColor="@color/syrex_on_surface"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Card de diagnóstico humano (erros, indeterminados, limite) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/boxDiagnostico"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/syrex3_s2"
+        app:cardCornerRadius="10dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/syrex_warning"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/dlgDiagTitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Diagnóstico"
+                android:textColor="@color/syrex_warning"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/dlgDiagDetalhe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/syrex_on_surface"
+                android:textSize="12sp"
+                android:lineSpacingMultiplier="1.35" />
+
+            <TextView
+                android:id="@+id/dlgDiagSugestao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/syrex_primary_light"
+                android:textSize="11sp"
+                android:lineSpacingMultiplier="1.35"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/dlgMotivo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/syrex_on_surface_variant"
+                android:textSize="10sp"
+                android:fontFamily="monospace"
+                android:visibility="gone" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Resposta capturada da operadora / último ecrã USSD -->
+    <LinearLayout
+        android:id="@+id/boxRespostaOperadora"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="RESPOSTA / ÚLTIMO ECRÃ USSD"
+            android:textColor="@color/syrex_on_surface_variant"
+            android:textSize="9sp"
+            android:letterSpacing="0.14"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/dlgRespostaOperadora"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="#000000"
+            android:fontFamily="monospace"
+            android:padding="10dp"
+            android:textColor="#C8D2DC"
+            android:textSize="11sp"
+            android:lineSpacingMultiplier="1.4" />
+    </LinearLayout>
+
+    <!-- Acções rápidas do pedido -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDlgCopiar"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="Copiar"
+            android:textSize="11sp"
+            app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDlgTimeline"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:text="Timeline"
+            android:textSize="11sp"
+            app:cornerRadius="10dp" />
+    </LinearLayout>
+
+    <!-- Botão manual exclusivo para resolver INDETERMINADO já confirmado -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDlgConfirmarEntregue"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Confirmar como entregue (OK)"
+        android:textColor="@color/syrex_success"
+        android:textSize="12sp"
+        android:visibility="gone"
+        app:cornerRadius="10dp" />
+
+    <!-- REMOVER_PEDIDO_V1 — só para pedidos em espera (crédito/limite/na fila) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDlgRemover"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Remover / cancelar pedido"
+        android:textColor="@color/syrex_error"
+        android:textSize="12sp"
+        android:visibility="gone"
+        app:cornerRadius="10dp" />
+
+</LinearLayout>
+</ScrollView>

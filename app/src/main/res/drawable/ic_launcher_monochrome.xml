@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Versão monocromática da S — Android aplica tint do sistema -->
+    <path
+        android:pathData="M 70,42
+                          C 70,36 62,34 54,34
+                          C 44,34 36,38 36,46
+                          C 36,53 44,57 54,59
+                          C 64,61 72,65 72,72
+                          C 72,78 64,80 54,80
+                          C 46,80 40,78 40,74"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeColor="#FFFFFF"
+        android:fillColor="#00000000" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 34,80 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 76,36 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+</vector>
