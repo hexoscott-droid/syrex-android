@@ -58,10 +58,33 @@ class PedidoStore(context: Context) {
 
     fun devolvido(ref: String) = prefs.contains("devolvido:$ref")
 
+    fun atribuicao(ref: String) = prefs.getString("atribuicao:$ref", null)
+    fun execucao(ref: String) = prefs.getString("execucao:$ref", null)
+
+    fun vincular(ref: String, id: String): Boolean = synchronized(LOCK) {
+        val anterior = atribuicao(ref)
+        if (devolvido(ref) && (id == anterior || prefs.contains("devolvida:$ref:$id"))) return@synchronized false
+        if (anterior != id && execucao(ref) != null) return@synchronized false
+        if (anterior == id) return@synchronized true
+        prefs.edit().putString("atribuicao:$ref", id).remove("devolvido:$ref").commit()
+    }
+
+    fun registarExecucao(ref: String, id: String): Boolean = synchronized(LOCK) {
+        if (prefs.contains("usado:$id") || devolvido(ref) || estaCancelado(ref)) return@synchronized false
+        prefs.edit().putString("execucao:$ref", id).putBoolean("usado:$id", true).commit()
+    }
+
+    fun retirarSeSeguro(ref: String) = synchronized(LOCK) {
+        val lista = todos()
+        if (lista.any { it.ref == ref && Devolucao.segura(it, 1, false) }) {
+            guardarPreservandoPendentes(lista.filterNot { it.ref == ref && Devolucao.segura(it, 1, false) })
+        }
+    }
+
     // O marcador não é um cancelamento: só impede reexecução nesta instalação.
     fun devolver(ref: String, tentativa: Int, reentrega: Boolean, corpo: com.google.gson.JsonObject, url: String): Boolean = synchronized(LOCK) {
         if (devolvido(ref)) return@synchronized true
-        if (estaCancelado(ref)) return@synchronized false
+        if (estaCancelado(ref) || execucao(ref) != null) return@synchronized false
         // Ler directamente: nunca substituir histórico ilegível por uma lista vazia.
         val arr = JSONArray(prefs.getString(KEY, "[]") ?: "[]")
         for (i in arr.length() - 1 downTo 0) {
@@ -72,6 +95,7 @@ class PedidoStore(context: Context) {
         }
         if (!Devolucao.segura(null, tentativa, reentrega)) return@synchronized false
         val editor = prefs.edit().putString(KEY, arr.toString()).putBoolean("devolvido:$ref", true)
+        atribuicao(ref)?.let { editor.putBoolean("devolvida:$ref:$it", true) }
         com.meganet.syrex.util.CallbackQueue.enfileirarDevolucao(editor, ref, corpo, url)
         true
     }

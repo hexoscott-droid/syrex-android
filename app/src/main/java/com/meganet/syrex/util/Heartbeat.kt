@@ -242,6 +242,8 @@ object Heartbeat {
         val body = JsonObject().apply {
             addProperty("token", s.tokenEfetivo())
             addProperty("device_id", s.deviceId)
+            addProperty("execucao_segura_v1", true)
+            addProperty("aguarda_autorizacao", f?.retidos()?.size ?: 0)
             addProperty("timestamp", System.currentTimeMillis())
             addProperty("motor_on", s.motorOn)
             addProperty("servico_pausado", s.servicoPausado)

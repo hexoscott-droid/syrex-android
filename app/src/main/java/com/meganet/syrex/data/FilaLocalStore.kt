@@ -26,6 +26,7 @@ class FilaLocalStore(context: Context) {
         private const val KEY_PAUSADA = "pausada"
         private const val KEY_MOTIVO = "motivo_pausa"
         private const val KEY_LAST_SYNC = "last_sync"
+        private const val REVISAO = "revisao:"
         private const val MAX_QUEUE = 50
         // ANTI-DUPLICAÇÃO: lock partilhado entre todas as instâncias no processo
         private val LOCK = Any()
@@ -90,9 +91,29 @@ class FilaLocalStore(context: Context) {
             val queue = getQueue()
             if (queue.isEmpty()) return@synchronized null
             val item = queue.removeAt(0)
-            saveQueue(queue)
+            val edit = prefs.edit()
+            val obj = runCatching { JSONObject(item) }.getOrNull()
+            if (obj?.optString("acao").equals("transferir", true)) {
+                edit.putString(REVISAO + extrairRef(item), item)
+            }
+            saveQueue(queue, edit)
             item
         }
+    }
+
+    // Retidos não ocupam as 50 posições de pedidos novos. Nunca retirar antes do desfecho.
+    fun reter(ref: String, json: String) = synchronized(LOCK) {
+        check(prefs.edit().putString(REVISAO + ref, json).commit())
+    }
+
+    fun libertar(ref: String) = synchronized(LOCK) {
+        check(prefs.edit().remove(REVISAO + ref).commit())
+    }
+
+    fun retidos(): Map<String, String> = synchronized(LOCK) {
+        prefs.all.filterKeys { it.startsWith(REVISAO) }.mapNotNull { (key, value) ->
+            (value as? String)?.let { key.removePrefix(REVISAO) to it }
+        }.toMap()
     }
 
     /** Devolve o primeiro pedido da fila (sem remover). */
@@ -116,6 +137,7 @@ class FilaLocalStore(context: Context) {
     fun remover(ref: String): Boolean {
         return synchronized(LOCK) {
             val queue = getQueue()
+            libertar(ref)
             val nova = queue.filter { extrairRef(it) != ref }
             if (nova.size == queue.size) return@synchronized false
             saveQueue(nova)
@@ -145,7 +167,9 @@ class FilaLocalStore(context: Context) {
 
     fun limpar() {
         synchronized(LOCK) {
-            prefs.edit().remove(KEY_QUEUE).apply()
+            val edit = prefs.edit().remove(KEY_QUEUE)
+            retidos().keys.forEach { edit.remove(REVISAO + it) }
+            check(edit.commit())
             Log.i(TAG, "Fila limpa")
         }
     }
@@ -207,9 +231,9 @@ class FilaLocalStore(context: Context) {
         }
     }
 
-    private fun saveQueue(queue: List<String>) {
+    private fun saveQueue(queue: List<String>, edit: android.content.SharedPreferences.Editor = prefs.edit()) {
         val arr = JSONArray()
         queue.forEach { arr.put(it) }
-        prefs.edit().putString(KEY_QUEUE, arr.toString()).apply()
+        check(edit.putString(KEY_QUEUE, arr.toString()).commit())
     }
 }

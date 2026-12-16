@@ -12,6 +12,9 @@ import retrofit2.http.Query
  * token vai no BODY (não só no header).
  */
 interface SyrexApi {
+    @POST("api/executor/autorizar")
+    suspend fun autorizar(@Body body: JsonObject): Response<JsonObject>
+
 
     /** App pede o próximo job para este device */
     @POST("api/executor/next")
