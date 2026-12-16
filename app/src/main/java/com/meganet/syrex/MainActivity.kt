@@ -2870,7 +2870,7 @@ atualizarKeepScreenOn()
         pedidos.actualizarStatus(req.ref, Pedido.Status.PROCESSANDO)
 
         transferEngine.runTransfer(
-            req,
+            req.copy(testeManual = true),
             onLog = { line -> runOnUiThread { appendLog(line) } },
             onDone = { r ->
                 runOnUiThread {

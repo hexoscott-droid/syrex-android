@@ -29,7 +29,9 @@ data class TransferRequest(
     val tentativa: Int = 1,
     val tipoPacote: TipoPacote = TipoPacote.DIARIO,
     val produtoId: String = "",
-    val precoMT: Int = 0
+    val precoMT: Int = 0,
+    val iniciarAte: Long = 0L,
+    val testeManual: Boolean = false
 )
 
 data class TransferResult(
@@ -340,6 +342,10 @@ private fun String.normalizarSyrex(): String {
         val codigoInicial = perfil?.codigoInicial ?: "*162#"
         onLog("→ $codigoInicial VISÍVEL SIM$sim")
         UssdScreen.limparEstadoAnterior()
+        if (!req.testeManual && (android.os.SystemClock.elapsedRealtime() >= req.iniciarAte ||
+                !com.meganet.syrex.util.NetworkGate.refresh())) {
+            return TransferResult("ERRO", "FALHA", sim, "autorizacao_expirada_antes_ussd", contarNoContador = false)
+        }
         if (!UssdHelper.sendUssdSync(context, codigoInicial, sim)) {
             val textoEcra = runCatching { UssdScreen.lastText() }.onFailure { e -> Log.w("TransferEngine", "lastText: ${e.message}") }.getOrElse { "" }
             return TransferResult("ERRO", "FALHA", sim, "ussd_inicio_falhou", respostaOperadora = textoEcra.take(500))
@@ -459,6 +465,10 @@ private fun String.normalizarSyrex(): String {
         val codigoInicial = perfil?.codigoInicial ?: "*111#"
         onLog("→ $codigoInicial VISÍVEL SIM$sim (transferência MT)")
         UssdScreen.limparEstadoAnterior()
+        if (!req.testeManual && (android.os.SystemClock.elapsedRealtime() >= req.iniciarAte ||
+                !com.meganet.syrex.util.NetworkGate.refresh())) {
+            return TransferResult("ERRO", "FALHA", sim, "autorizacao_expirada_antes_ussd", contarNoContador = false)
+        }
         if (!UssdHelper.sendUssdSync(context, codigoInicial, sim)) {
             return TransferResult("ERRO", "FALHA", sim, "ussd_inicio_falhou")
         }
@@ -558,6 +568,10 @@ private fun String.normalizarSyrex(): String {
         val codigoInicial = perfil?.codigoInicial ?: "*162#"
         onLog("→ $codigoInicial VISÍVEL SIM$sim (semanal)")
         UssdScreen.limparEstadoAnterior()
+        if (!req.testeManual && (android.os.SystemClock.elapsedRealtime() >= req.iniciarAte ||
+                !com.meganet.syrex.util.NetworkGate.refresh())) {
+            return TransferResult("ERRO", "FALHA", sim, "autorizacao_expirada_antes_ussd", contarNoContador = false)
+        }
         if (!UssdHelper.sendUssdSync(context, codigoInicial, sim)) {
             val textoEcra = runCatching { UssdScreen.lastText() }.onFailure { e -> Log.w("TransferEngine", "lastText: ${e.message}") }.getOrElse { "" }
             return TransferResult("ERRO", "FALHA", sim, "ussd_inicio_falhou", respostaOperadora = textoEcra.take(500))
@@ -659,6 +673,10 @@ private fun String.normalizarSyrex(): String {
         val codigoInicial = perfil?.codigoInicial ?: "*162#"
         onLog("→ $codigoInicial VISÍVEL SIM$sim (mensal)")
         UssdScreen.limparEstadoAnterior()
+        if (!req.testeManual && (android.os.SystemClock.elapsedRealtime() >= req.iniciarAte ||
+                !com.meganet.syrex.util.NetworkGate.refresh())) {
+            return TransferResult("ERRO", "FALHA", sim, "autorizacao_expirada_antes_ussd", contarNoContador = false)
+        }
         if (!UssdHelper.sendUssdSync(context, codigoInicial, sim)) {
             val textoEcra = runCatching { UssdScreen.lastText() }.onFailure { e -> Log.w("TransferEngine", "lastText: ${e.message}") }.getOrElse { "" }
             return TransferResult("ERRO", "FALHA", sim, "ussd_inicio_falhou", respostaOperadora = textoEcra.take(500))

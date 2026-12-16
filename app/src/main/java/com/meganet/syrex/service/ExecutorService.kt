@@ -19,6 +19,7 @@ import com.meganet.syrex.MainActivity
 import com.meganet.syrex.R
 import com.meganet.syrex.api.ApiClient
 import kotlinx.coroutines.sync.withLock
+import com.meganet.syrex.data.Autorizacao
 import com.meganet.syrex.data.ContadorStore
 import com.meganet.syrex.data.FilaLocalStore
 import com.meganet.syrex.data.MotivoSim
@@ -250,6 +251,8 @@ class ExecutorService : Service() {
         try {
             if (estado == NetworkGate.Estado.ONLINE && isRunning) {
                 scope.launch {
+                    reverApos.clear()
+                    proximaRevisao = 0L
                     delay(500L) // estabilização
                     if (!isRunning) return@launch
                     val ws = webSocket
@@ -272,6 +275,7 @@ class ExecutorService : Service() {
     // SYREX_PAID_EXECUTOR_025
     private fun paidRef(ref: String): Boolean = Regex("PX1-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}").matches(ref)
     private fun enfileirarCallbackDuravel(ref: String, body: JsonObject) {
+        identificar(body.str("ref", ref), body)
         if (com.meganet.syrex.util.PaidOutbox.owns(ref)) com.meganet.syrex.util.PaidOutbox.put(ref, body)
         else CallbackQueue.adicionar(ref, body)
     }
@@ -350,6 +354,7 @@ class ExecutorService : Service() {
             }
             addProperty("timestamp", System.currentTimeMillis() / 1000)
         }
+        identificar(ref, body)
         if (!pedidos.devolver(ref, tentativa, reentrega, body, settings.botUrl)) return false
         SyrexLog.i("DEVOLVER", "$ref $motivo — sem USSD, callback persistido")
         return true
@@ -403,6 +408,7 @@ class ExecutorService : Service() {
             actualizarNotificacao()
             return
         }
+        consultarBot(obj, sim)
         pedidos.preparar(Pedido(ref=ref,numero=numero,mb=mb,sim=sim,tentativa=1,
             status=Pedido.Status.INICIANDO,tipoPacote=tipo,produtoId=produto?.id ?: "",precoMT=custo))
         synchronized(this) { busy=true;estadoAtual="PAGO SIM$sim ref=$ref";refAtual=ref }
@@ -806,7 +812,7 @@ class ExecutorService : Service() {
     private suspend fun onPedidoWs(pedidoJson: JsonObject) {
         if (!isRunning) return
         if (!settings.usaWebSocket()) return
-        if (pedidos.devolvido(pedidoJson.str("ref"))) return
+        if (!podeReceber(pedidoJson)) return
         if (paidRef(pedidoJson.str("ref"))) {
             guardarPagoAntesRemoverFila(pedidoJson)
             val paidWsRef = pedidoJson.str("ref")
@@ -1016,8 +1022,8 @@ class ExecutorService : Service() {
                         delay(2_000L)
                         continue
                     }
-                    if (filaLocal.vazia()) {
-                        delay(250L)
+                    if (!NetworkGate.isOnline) {
+                        delay(1000L)
                         continue
                     }
                     val pausaSoLimiteMb = ehPausaApenasLimiteMb()
@@ -1032,7 +1038,14 @@ class ExecutorService : Service() {
                         continue
                     }
 
-                    val proximoJson = filaLocal.extrairEProcessar()
+                    val agoraSync = android.os.SystemClock.elapsedRealtime()
+                    val rever = if (agoraSync >= proximaRevisao) {
+                        proximaRevisao = agoraSync + 3_000L
+                        filaLocal.retidos().entries.firstOrNull {
+                            (reverApos[it.key] ?: 0L) <= agoraSync && !filaLocal.contem(it.key)
+                        }?.value
+                    } else null
+                    val proximoJson = rever ?: filaLocal.extrairEProcessar()
                     if (proximoJson == null) {
                         delay(250L)
                         continue
@@ -1061,7 +1074,7 @@ class ExecutorService : Service() {
                         SyrexLog.i("FILA", "processar $ref")
 
                         val obj = com.google.gson.JsonParser().parse(proximoJson).asJsonObject
-                        processarPedidoJson(obj, origem = "fila_local")
+                        processarPedidoJson(obj, origem = if (rever == null) "fila_local" else "revisao_local")
                     } finally {
                         refsEmExecucao.remove(ref)
                     }
@@ -1246,7 +1259,7 @@ class ExecutorService : Service() {
         if (elemento.isJsonNull) return
 
         val pedidoObj = elemento.asJsonObject
-        if (pedidos.devolvido(pedidoObj.str("ref"))) return
+        if (!podeReceber(pedidoObj)) return
         guardarPagoAntesRemoverFila(pedidoObj)
         val refPoll = pedidoObj.get("ref")?.takeIf { !it.isJsonNull }?.asString ?: ""
         if (refPoll.isNotBlank() && pedidos.estaCancelado(refPoll)) {
@@ -1272,8 +1285,122 @@ class ExecutorService : Service() {
     // ============================================================
     private val decisaoUssd = kotlinx.coroutines.sync.Mutex()
 
+    private class EmEspera : Exception()
+    private class Recusado : Exception()
+    private val reverApos = mutableMapOf<String, Long>()
+    private var proximaRevisao = 0L
+    // Só acedido dentro de decisaoUssd. Nunca persistir/reutilizar uma janela de início.
+    private var iniciarAte = 0L
+
+    private fun identificar(ref: String, body: JsonObject) {
+        pedidos.atribuicao(ref)?.let { body.addProperty("assignment_id", it) }
+        pedidos.execucao(ref)?.let { body.addProperty("execution_id", it) }
+    }
+
+    private fun podeReceber(obj: JsonObject): Boolean {
+        val ref = obj.str("ref")
+        if (!pedidos.devolvido(ref)) return true
+        val id = Autorizacao.texto(obj, "assignment_id")
+        return id.isNotBlank() && id != pedidos.atribuicao(ref)
+    }
+
+    private suspend fun consultarBot(obj: JsonObject, sim: String? = null, parte: Int = 1,
+        volume: Int = obj.intVal("mb"), partes: Int = 1) {
+        iniciarAte = 0L
+        val ref = obj.str("ref")
+        val url = settings.botUrl
+        if (!isRunning || !NetworkGate.refresh() || url.isBlank()) throw EmEspera()
+        if (pedidos.estaCancelado(ref)) throw Recusado()
+        if (pedidos.execucao(ref) != null && parte == 1) throw EmEspera()
+        if (CallbackQueue.devolucoes(url).any { it.first == ref }) throw EmEspera()
+        val id = Autorizacao.texto(obj, "assignment_id").ifBlank { pedidos.atribuicao(ref).orEmpty() }
+        val req = JsonObject().apply {
+            addProperty("token", settings.tokenEfetivo())
+            addProperty("device_id", settings.deviceId)
+            addProperty("ref", ref)
+            addProperty("request_id", java.util.UUID.randomUUID().toString())
+            addProperty("fase", if (sim == null) "CONSULTAR" else "INICIAR")
+            if (id.isNotBlank()) addProperty("assignment_id", id)
+            addProperty("numero", obj.str("numero"))
+            addProperty("mb", obj.intVal("mb"))
+            addProperty("tipoPacote", obj.str("tipoPacote", obj.str("tipo_pacote", "DIARIO")))
+            addProperty("produtoId", obj.str("produtoId", obj.str("produto_id")))
+            addProperty("precoMT", obj.intVal("precoMT", obj.intVal("preco_mt")))
+            addProperty("tentativa", obj.intVal("tentativa", 1))
+            if (sim != null) {
+                addProperty("sim", sim)
+                addProperty("parte", parte)
+                addProperty("partes", partes)
+                addProperty("mb_parte", volume)
+                if (parte > 1) addProperty("execution_id", pedidos.execucao(ref) ?: throw EmEspera())
+            }
+        }
+        val inicio = android.os.SystemClock.elapsedRealtime()
+        val resp = try {
+            withTimeoutOrNull(6000L) { ApiClient.get(url).autorizar(req) }
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { null }
+        if (resp == null || !resp.isSuccessful || url != settings.botUrl || !isRunning || !NetworkGate.refresh()) throw EmEspera()
+        val json = resp.body() ?: throw EmEspera()
+        val decisao = Autorizacao.decidir(req, json, android.os.SystemClock.elapsedRealtime() - inicio)
+        if (pedidos.estaCancelado(ref)) throw Recusado()
+        when (decisao) {
+            Autorizacao.Decisao.AGUARDAR -> throw EmEspera()
+            Autorizacao.Decisao.DESCARTAR -> throw Recusado()
+            Autorizacao.Decisao.PREPARAR -> {
+                val atribuicao = Autorizacao.texto(json, "assignment_id")
+                if (pedidos.devolvido(ref) && (json.get("reatribuir") != com.google.gson.JsonPrimitive(true) ||
+                    !obj.has("assignment_id"))) throw Recusado()
+                if (!pedidos.vincular(ref, atribuicao)) throw Recusado()
+                obj.addProperty("assignment_id", atribuicao)
+            }
+            Autorizacao.Decisao.EXECUTAR -> {
+                if (!licenseManager.temLicencaValida() || settings.servicoPausado || filaLocal.estaPausada()) throw EmEspera()
+                if (parte == 1 && !pedidos.registarExecucao(ref, Autorizacao.texto(json, "execution_id"))) throw EmEspera()
+                iniciarAte = inicio + json.get("validade_segundos").asLong * 1000L
+            }
+        }
+    }
+
     private suspend fun processarPedidoJson(pedidoJson: JsonObject, origem: String) {
-        decisaoUssd.withLock { processarPedidoSerial(pedidoJson, origem) }
+        decisaoUssd.withLock {
+            val ref = pedidoJson.str("ref")
+            if (!pedidoJson.str("acao").equals("transferir", true) || ref.isBlank()) {
+                processarPedidoSerial(pedidoJson, origem)
+                return@withLock
+            }
+            val fonte = if (origem == "revisao_local") pedidoJson.str("_origemLocal", "fila_local") else origem
+            pedidoJson.addProperty("_origemLocal", fonte)
+            filaLocal.reter(ref, pedidoJson.toString())
+            try {
+                if (!podeReceber(pedidoJson)) throw Recusado()
+                val anterior = pedidos.porRef(ref)
+                // Resultados locais já finais só precisam de callback, nunca de nova autorização.
+                if (anterior != null && anterior.status in setOf(Pedido.Status.OK, Pedido.Status.INDETERMINADO,
+                        Pedido.Status.ERRO, Pedido.Status.LIMITE) && pedidos.execucao(ref) != null) {
+                    enviarCallbackComFila(TransferRequest(ref, anterior.numero, anterior.mb, anterior.sim,
+                        anterior.tentativa, anterior.tipoPacote, anterior.produtoId, anterior.precoMT),
+                        transferResultDeExistente(anterior))
+                    filaLocal.libertar(ref)
+                    return@withLock
+                }
+                if (anterior?.status == Pedido.Status.OK || anterior?.status == Pedido.Status.INDETERMINADO) {
+                    throw Recusado()
+                }
+                consultarBot(pedidoJson)
+                processarPedidoSerial(pedidoJson, fonte)
+            } catch (_: EmEspera) {
+                filaLocal.reter(ref, pedidoJson.toString())
+                reverApos[ref] = android.os.SystemClock.elapsedRealtime() + 60_000L
+                SyrexLog.i("SYNC", "$ref aguarda autorização do bot — sem novo USSD")
+                return@withLock
+            } catch (_: Recusado) {
+                pedidos.retirarSeSeguro(ref)
+                SyrexLog.i("SYNC", "$ref sem autorização — retirado da fila executável")
+            }
+            reverApos.remove(ref)
+            filaLocal.libertar(ref)
+        }
     }
 
     private suspend fun processarPedidoSerial(pedidoJson: JsonObject, origem: String) {
@@ -1373,6 +1500,9 @@ class ExecutorService : Service() {
                 (paidSafeResume || (origem == "retomada_credito" && com.meganet.syrex.util.TenantSim1Policy.isControlled(ref) &&
                     existente.status == Pedido.Status.AGUARDA_CREDITO && tentativa == 1 &&
                     existente.tentativa == 1 && tentativaRef == 1) ||
+                    (origem == "retomada_credito" && !paidRef(ref) &&
+                        !com.meganet.syrex.util.TenantSim1Policy.isControlled(ref) &&
+                        existente.status == Pedido.Status.AGUARDA_CREDITO && tentativa == existente.tentativa) ||
                     RetryPolicy.podeProcessarRetry(existente.status, tentativaRef, tentativa))
             }
             if (!podeProcessar) {
@@ -1470,6 +1600,7 @@ class ExecutorService : Service() {
                 tentativa = 1, status = Pedido.Status.INICIANDO,
                 tipoPacote = TipoPacote.DIARIO
             )
+            consultarBot(pedidoJson, "1")
             pedidos.preparar(tenantPedido)
             synchronized(this) {
                 busy = true
@@ -1784,6 +1915,7 @@ class ExecutorService : Service() {
             tentativa = tentativa, status = Pedido.Status.INICIANDO,
             tipoPacote = tipoPacote, produtoId = produtoId, precoMT = precoMT
         )
+        consultarBot(pedidoJson, simEscolhido)
         pedidos.preparar(p)
         synchronized(this) {
             busy = true
@@ -1813,7 +1945,7 @@ class ExecutorService : Service() {
         tts.iniciarUssd()
         val deferred = CompletableDeferred<TransferResult>()
         transferEngine.runTransfer(
-            req,
+            req.copy(iniciarAte = iniciarAte),
             onLog = { Log.d(TAG, it) },
             onDone = { r -> if (!deferred.isCompleted) deferred.complete(r) }
         )
@@ -2009,7 +2141,7 @@ class ExecutorService : Service() {
                 tts.falar(VoiceEvent.ACESSIBILIDADE_OFF)
             }
             // SKYBYTE_SIM1_NO_RETRY_V1 — só o primeiro teste; preserva retry legado.
-            val tenantNoRetry = paidRef(req.ref) || com.meganet.syrex.util.TenantSim1Policy.isControlled(req.ref)
+            val tenantNoRetry = pedidos.execucao(req.ref) != null || paidRef(req.ref) || com.meganet.syrex.util.TenantSim1Policy.isControlled(req.ref)
             val desistir = tenantNoRetry || ehA11yOff || (mesmoErro && settings.pararNoMesmoErro) ||
                 novaTentativa >= maxRetries || novaTentativa >= 3
 
@@ -2146,6 +2278,9 @@ class ExecutorService : Service() {
         parts: List<SplitPlanner.Part>,
         pedidoJsonOrigem: JsonObject?
     ) {
+        val original = requireNotNull(pedidoJsonOrigem)
+        val primeira = parts.first()
+        consultarBot(original, primeira.sim, 1, minOf(primeira.mb, mbTotal), parts.size)
         // ANTI-DUPLICAÇÃO: registar refOriginal ANTES de começar para bloquear reenvios do bot
         pedidos.preparar(Pedido(
             ref = refOriginal, numero = numero, mb = mbTotal, sim = "multi",
@@ -2176,6 +2311,16 @@ class ExecutorService : Service() {
                 // v3.1 — usar min(part.mb, mbRestante) para nunca pedir mais do que falta
                 val mbParaEstaPart = minOf(part.mb, mbRestante)
 
+                if (idx > 0) {
+                    if (resultados.any { it.status == "INDETERMINADO" }) break
+                    try {
+                        consultarBot(original, part.sim, idx + 1, mbParaEstaPart, parts.size)
+                    } catch (e: CancellationException) { throw e }
+                    catch (_: Exception) {
+                        resultados.add(SplitResult(part.sim, mbParaEstaPart, 0, "INDETERMINADO", "sem_autorizacao_parte"))
+                        break
+                    }
+                }
                 val subRef = refOriginal + "_p" + (idx + 1) + "_sim" + part.sim
                 SyrexLog.i("SPLIT", "parte " + (idx + 1) + "/" + parts.size +
                     " SIM" + part.sim + " " + mbParaEstaPart + "MB" +
@@ -2200,7 +2345,7 @@ class ExecutorService : Service() {
 
                 val deferred = CompletableDeferred<TransferResult>()
                 transferEngine.runTransfer(
-                    subReq,
+                    subReq.copy(iniciarAte = iniciarAte),
                     onLog = { l -> SyrexLog.i("SPLIT", l) },
                     onDone = { r -> if (!deferred.isCompleted) deferred.complete(r) }
                 )
@@ -3328,6 +3473,22 @@ class ExecutorService : Service() {
         }
     }
 
+    private suspend fun retomarCredito(p: Pedido, simPodePagar: String) {
+        val json = JsonObject().apply {
+            addProperty("acao", "transferir")
+            addProperty("ref", p.ref)
+            addProperty("numero", p.numero)
+            addProperty("mb", p.mb)
+            addProperty("sim", simPodePagar)
+            addProperty("tentativa", p.tentativa)
+            addProperty("tipoPacote", p.tipoPacote.name)
+            addProperty("produtoId", p.produtoId)
+            addProperty("precoMT", p.precoMT)
+        }
+
+        processarPedidoJson(json, origem = "retomada_credito")
+    }
+
     private suspend fun verificarPedidosAguardaCredito() {
         try {
             val emEspera = pedidos.pendentesCredito()
@@ -3346,7 +3507,7 @@ class ExecutorService : Service() {
 
             for (p in emEspera) {
                 if (!isRunning) return
-                if (pedidos.devolvido(p.ref) || bloqueadoOperacional(p.tipoPacote)) continue
+                if (p.ref in filaLocal.retidos() || pedidos.devolvido(p.ref) || bloqueadoOperacional(p.tipoPacote)) continue
 
                 val outroSim = if (p.sim == "2") "1" else "2"
                 val isCompra = p.tipoPacote != TipoPacote.DIARIO || (!paidRef(p.ref) && p.precoMT > 0)
@@ -3398,20 +3559,8 @@ class ExecutorService : Service() {
                         SyrexLog.i("CREDITO", "retomar repartido ref=" + p.ref + " " +
                             planoRepartir.parts.joinToString(",") { "SIM" + it.sim + "=" + it.mb + "MB" })
                         Log.i(TAG, "Saldo reposto com repartição — retomar ${p.ref}")
-                        decisaoUssd.withLock {
-                            if (pedidos.devolvido(p.ref) || pedidos.removerAguardaCredito(p.ref) == null) return
-                            executarSplit(
-                                refOriginal = p.ref,
-                                numero = p.numero,
-                                mbTotal = p.mb,
-                                tentativa = p.tentativa,
-                                tipoPacote = p.tipoPacote,
-                                produtoId = p.produtoId,
-                                precoMT = p.precoMT,
-                                parts = planoRepartir.parts,
-                                pedidoJsonOrigem = null
-                            )
-                        }
+                        // Voltar pelo mesmo planeamento e autorização de um pedido normal.
+                        retomarCredito(p, p.sim)
                         return
                     }
                 }
@@ -3433,10 +3582,6 @@ class ExecutorService : Service() {
                     "retomar ref=${p.ref} sim=$simPodePagar " +
                         "tipo=${if (isCompra) "compra" else "transf"} $descricao")
 
-                if (!paidRef(p.ref) && !com.meganet.syrex.util.TenantSim1Policy.isControlled(p.ref)) {
-                    pedidos.removerAguardaCredito(p.ref)
-                }
-
                 if (filaLocal.estaPausada()) {
                     val motivo = filaLocal.motivoPausa()
                     if (motivo.startsWith("saldo_")) {
@@ -3445,19 +3590,7 @@ class ExecutorService : Service() {
                     }
                 }
 
-                val json = JsonObject().apply {
-                    addProperty("acao", "transferir")
-                    addProperty("ref", p.ref)
-                    addProperty("numero", p.numero)
-                    addProperty("mb", p.mb)
-                    addProperty("sim", simPodePagar)
-                    addProperty("tentativa", p.tentativa)
-                    addProperty("tipoPacote", p.tipoPacote.name)
-                    addProperty("produtoId", p.produtoId)
-                    addProperty("precoMT", p.precoMT)
-                }
-
-                processarPedidoJson(json, origem = "retomada_credito")
+                retomarCredito(p, simPodePagar)
                 return
             }
         } catch (e: Exception) {
@@ -3575,7 +3708,12 @@ class ExecutorService : Service() {
         val filaN = CallbackQueue.tamanho()
         val filaLocalN = filaLocal.tamanho()
         val ocupado = busy
-        val rede = if (NetworkGate.isOnline) "NET✓" else "NET✗"
+        val retidos = filaLocal.retidos().size
+        val rede = when {
+            !NetworkGate.isOnline -> "OFFLINE · envios suspensos"
+            retidos > 0 && !ocupado -> "A validar com o bot: $retidos"
+            else -> "NET✓"
+        }
         val modo = when (settings.modoEntrega) {
             SyrexSettings.ENTREGA_WS -> "WS"
             SyrexSettings.ENTREGA_POLL -> "Poll"
