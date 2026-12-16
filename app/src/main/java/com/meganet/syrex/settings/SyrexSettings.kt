@@ -36,6 +36,13 @@ class SyrexSettings(context: Context) {
     // ============================================================
     // SERVIDOR
     // ============================================================
+    // A capacidade negociada com um bot não se aplica a outro servidor.
+    var devolverPedido: Boolean
+        get() = botUrl.isNotBlank() && settingsPrefs.getString("devolver_pedido_url", null) == botUrl
+        set(valor) {
+            settingsPrefs.edit().putString("devolver_pedido_url", if (valor) botUrl else null).apply()
+        }
+
     var botUrl: String
         get() = settingsPrefs.getString("bot_url", DOMINIO_OFICIAL) ?: DOMINIO_OFICIAL
         set(v) = settingsPrefs.edit().putString("bot_url", v).apply()

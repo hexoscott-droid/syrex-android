@@ -56,6 +56,26 @@ class PedidoStore(context: Context) {
     fun ultimos(n: Int = 5): List<Pedido> =
         todos().take(n)
 
+    fun devolvido(ref: String) = prefs.contains("devolvido:$ref")
+
+    // O marcador não é um cancelamento: só impede reexecução nesta instalação.
+    fun devolver(ref: String, tentativa: Int, reentrega: Boolean, corpo: com.google.gson.JsonObject, url: String): Boolean = synchronized(LOCK) {
+        if (devolvido(ref)) return@synchronized true
+        if (estaCancelado(ref)) return@synchronized false
+        // Ler directamente: nunca substituir histórico ilegível por uma lista vazia.
+        val arr = JSONArray(prefs.getString(KEY, "[]") ?: "[]")
+        for (i in arr.length() - 1 downTo 0) {
+            val item = arr.getJSONObject(i)
+            if (item.getString("ref") != ref) continue
+            if (!Devolucao.segura(Pedido.deJson(item), tentativa, reentrega)) return@synchronized false
+            arr.remove(i)
+        }
+        if (!Devolucao.segura(null, tentativa, reentrega)) return@synchronized false
+        val editor = prefs.edit().putString(KEY, arr.toString()).putBoolean("devolvido:$ref", true)
+        com.meganet.syrex.util.CallbackQueue.enfileirarDevolucao(editor, ref, corpo, url)
+        true
+    }
+
     fun porRef(ref: String): Pedido? =
         todos().firstOrNull { it.ref == ref }
 
@@ -111,6 +131,7 @@ class PedidoStore(context: Context) {
      */
     fun preparar(pedido: Pedido) {
         synchronized(LOCK) {
+            if (devolvido(pedido.ref)) return@synchronized
             val lista = todos().toMutableList()
             val idx = lista.indexOfFirst { it.ref == pedido.ref }
 
