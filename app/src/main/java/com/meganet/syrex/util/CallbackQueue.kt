@@ -25,8 +25,35 @@ object CallbackQueue {
     )
 
     private lateinit var prefs: SharedPreferences
+    private lateinit var pedidos: SharedPreferences
+    private const val DEVOLUCOES = "callbacks_devolver"
+
+    // Partilha o editor do PedidoStore para um único commit. Sem TTL nem limite de 50.
+    @Synchronized
+    fun enfileirarDevolucao(editor: SharedPreferences.Editor, ref: String, body: JsonObject, url: String) {
+        val fila = lerDevolucoes()
+        fila.add(ref, JsonObject().apply { addProperty("url", url); add("body", body) })
+        check(editor.putString(DEVOLUCOES, fila.toString()).commit()) { "Falha ao persistir devolução" }
+    }
+
+    private fun lerDevolucoes() = JsonParser().parse(pedidos.getString(DEVOLUCOES, "{}") ?: "{}").asJsonObject
+
+    @Synchronized
+    fun devolucoes(url: String): List<Pair<String, JsonObject>> = lerDevolucoes().entrySet().mapNotNull { (ref, item) ->
+        val envelope = item.asJsonObject
+        if (envelope.get("url").asString != url) null else ref to envelope.getAsJsonObject("body")
+    }
+
+    @Synchronized
+    fun confirmarDevolucao(ref: String) {
+        val fila = lerDevolucoes()
+        fila.remove(ref)
+        check(pedidos.edit().putString(DEVOLUCOES, fila.toString()).commit())
+    }
+
 
     fun init(context: Context) {
+        pedidos = context.applicationContext.getSharedPreferences("syrex_pedidos", Context.MODE_PRIVATE)
         prefs = context.applicationContext
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
@@ -98,10 +125,11 @@ object CallbackQueue {
     fun pendentes(): List<Pair<String, JsonObject>> = lerItens().map { it.ref to it.body }
 
     @Synchronized
-    fun temPendentes(): Boolean = lerItens().isNotEmpty()
+    fun temPendentes(): Boolean = lerItens().isNotEmpty() ||
+        (::pedidos.isInitialized && pedidos.getString(DEVOLUCOES, "{}") != "{}")
 
     @Synchronized
-    fun tamanho(): Int = lerItens().size
+    fun tamanho(): Int = lerItens().size + if (::pedidos.isInitialized) lerDevolucoes().size() else 0
 
     @Synchronized
     fun limpar() {

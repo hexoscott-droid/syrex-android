@@ -18,6 +18,7 @@ import com.google.gson.JsonParser
 import com.meganet.syrex.MainActivity
 import com.meganet.syrex.R
 import com.meganet.syrex.api.ApiClient
+import kotlinx.coroutines.sync.withLock
 import com.meganet.syrex.data.ContadorStore
 import com.meganet.syrex.data.FilaLocalStore
 import com.meganet.syrex.data.MotivoSim
@@ -305,7 +306,7 @@ class ExecutorService : Service() {
     }
     private fun guardarPagoAntesRemoverFila(obj: JsonObject) {
         val ref = obj.str("ref")
-        if (!paidRef(ref) || pedidos.porRef(ref) != null) return
+        if (!paidRef(ref) || pedidos.devolvido(ref) || pedidos.porRef(ref) != null) return
         pedidos.preparar(Pedido(ref=ref, numero=obj.str("numero"), mb=obj.intVal("mb"),
             sim="1", tentativa=1, status=Pedido.Status.PENDENTE, motivo=PedidoStore.MOTIVO_RETOMAR,
             tipoPacote=TipoPacote.deTexto(obj.str("tipoPacote")), produtoId=obj.str("produtoId"), precoMT=obj.intVal("precoMT")))
@@ -321,6 +322,39 @@ class ExecutorService : Service() {
             filaLocal.adicionar(obj.toString())
         }
     }
+    private fun devolverPedidoAoBot(obj: JsonObject, sim: String, motivo: String): Boolean {
+        if (!settings.devolverPedido) return false
+        val ref = obj.str("ref")
+        val tentativa = obj.intVal("tentativa", 1)
+        val reentrega = obj.boolVal("reentrega", false)
+        if (ref.isBlank() || obj.str("numero").isBlank() || obj.intVal("mb") <= 0 ||
+            tentativa != 1 || reentrega) return false
+        val saldos = transferEngine.balanceStore()
+        val body = JsonObject().apply {
+            addProperty("status", "DEVOLVER")
+            addProperty("device_id", settings.deviceId)
+            addProperty("ref", ref)
+            addProperty("numero", obj.str("numero"))
+            addProperty("mb", obj.intVal("mb"))
+            addProperty("sim", sim)
+            addProperty("tentativa", tentativa)
+            addProperty("tipoPacote", obj.str("tipoPacote", obj.str("tipo_pacote", "DIARIO")))
+            addProperty("motivo", motivo)
+            addProperty("erro_motivo", motivo)
+            for (id in listOf("1", "2")) {
+                val saldo = saldos.get(id)
+                addProperty("saldo_sim$id", saldo.mb ?: -1)
+                addProperty("saldo_mt_sim$id", saldo.mt ?: -1f)
+                addProperty("contador_sim$id", contador.count(id))
+                addProperty("limite_sim$id", contador.limite(id))
+            }
+            addProperty("timestamp", System.currentTimeMillis() / 1000)
+        }
+        if (!pedidos.devolver(ref, tentativa, reentrega, body, settings.botUrl)) return false
+        SyrexLog.i("DEVOLVER", "$ref $motivo — sem USSD, callback persistido")
+        return true
+    }
+
     private suspend fun processarPago025(ref: String, numero: String, mb: Int, tentativa: Int,
         tipo: TipoPacote, produtoId: String, precoMT: Int, reentrega: Boolean, obj: JsonObject) {
         if (reentrega || tentativa != 1 || !Regex("2588[45][0-9]{7}").matches(numero) || mb <= 0 ||
@@ -346,6 +380,12 @@ class ExecutorService : Service() {
         val sim = when { disponivel("1") -> "1"; disponivel("2") -> "2"; else -> null }
         if (sim == null) {
             val limite = tipo == TipoPacote.DIARIO && !contador.podeTransferir("1") && !contador.podeTransferir("2")
+            val motivo = when {
+                limite -> "limite_contadores"
+                tipo == TipoPacote.DIARIO -> "mb_insuficiente"
+                else -> "mt_insuficiente"
+            }
+            if (devolverPedidoAoBot(obj, obj.str("sim", "1"), motivo)) return
             pedidos.preparar(Pedido(ref=ref,numero=numero,mb=mb,sim="1",tentativa=1,
                 status=if(limite) Pedido.Status.AGUARDA_LIMITE else Pedido.Status.AGUARDA_CREDITO,
                 tipoPacote=tipo,produtoId=produto?.id ?: produtoId,precoMT=custo))
@@ -766,6 +806,7 @@ class ExecutorService : Service() {
     private suspend fun onPedidoWs(pedidoJson: JsonObject) {
         if (!isRunning) return
         if (!settings.usaWebSocket()) return
+        if (pedidos.devolvido(pedidoJson.str("ref"))) return
         if (paidRef(pedidoJson.str("ref"))) {
             guardarPagoAntesRemoverFila(pedidoJson)
             val paidWsRef = pedidoJson.str("ref")
@@ -872,11 +913,32 @@ class ExecutorService : Service() {
         if (url.isEmpty()) return
         if (!NetworkGate.isOnline) return
 
+        // DEVOLVER tem confirmação própria: nem HTTP 4xx nem TTL descartam a custódia.
+        for ((ref, body) in CallbackQueue.devolucoes(url)) {
+            if (!NetworkGate.isOnline || url != settings.botUrl) return
+            if (body.str("device_id") != settings.deviceId) continue
+            try {
+                body.addProperty("token", settings.tokenEfetivo())
+                val resp = ApiClient.get(url).transferiste(body)
+                if (resp.isSuccessful && resp.body()?.get("ok")?.asBoolean == true) {
+                    CallbackQueue.confirmarDevolucao(ref)
+                    SyrexLog.i("DEVOLVER", "confirmado $ref")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                SyrexLog.w("DEVOLVER", "pendente $ref")
+            }
+        }
         val pendentes = (CallbackQueue.pendentes() + com.meganet.syrex.util.PaidOutbox.pending()).distinctBy { it.first }
         Log.i(TAG, "A processar ${pendentes.size} callbacks pendentes")
         SyrexLog.i("CB", "processar ${pendentes.size}")
 
         for ((ref, body) in pendentes) {
+            if (pedidos.devolvido(ref)) {
+                removerCallbackDuravel(ref, body)
+                continue
+            }
             if (!NetworkGate.isOnline) break
             try {
                 val resp = withContext(Dispatchers.IO) {
@@ -1184,6 +1246,7 @@ class ExecutorService : Service() {
         if (elemento.isJsonNull) return
 
         val pedidoObj = elemento.asJsonObject
+        if (pedidos.devolvido(pedidoObj.str("ref"))) return
         guardarPagoAntesRemoverFila(pedidoObj)
         val refPoll = pedidoObj.get("ref")?.takeIf { !it.isJsonNull }?.asString ?: ""
         if (refPoll.isNotBlank() && pedidos.estaCancelado(refPoll)) {
@@ -1207,10 +1270,17 @@ class ExecutorService : Service() {
     // ============================================================
     // PIPELINE PEDIDO
     // ============================================================
+    private val decisaoUssd = kotlinx.coroutines.sync.Mutex()
+
     private suspend fun processarPedidoJson(pedidoJson: JsonObject, origem: String) {
+        decisaoUssd.withLock { processarPedidoSerial(pedidoJson, origem) }
+    }
+
+    private suspend fun processarPedidoSerial(pedidoJson: JsonObject, origem: String) {
         val acao = pedidoJson.str("acao").lowercase()
         if (acao.isBlank()) return
         val refLog = pedidoJson.str("ref")
+        if (pedidos.devolvido(refLog)) return
         // REMOVER_PEDIDO_V1 — nunca executar um pedido removido/cancelado pelo operador.
         if (refLog.isNotBlank() && pedidos.estaCancelado(refLog)) {
             SyrexLog.i("JOB", "ignorado — cancelado pelo operador: $refLog")
@@ -1256,6 +1326,7 @@ class ExecutorService : Service() {
         if (bloqueadoOperacional(tipoPacote)) {
             SyrexLog.w("JOB", "recusado — pausa operacional (${settings.pausaOperacionalMotivo}) tipo=$tipoPacote")
             if (tipoPacote == TipoPacote.DIARIO && ehPausaApenasLimiteMb()) {
+                if (devolverPedidoAoBot(pedidoJson, simPreferido, "limite_contadores")) return
                 // Guarda em AGUARDA_LIMITE (retomado automaticamente às 00:00 pelo watchdog — sem loop na fila!)
                 val pEspera = Pedido(
                     ref = ref, numero = numero, mb = mb, sim = simPreferido,
@@ -1354,6 +1425,8 @@ class ExecutorService : Service() {
                 contador.countSim1(), contador.limiteSim1(), tentativa, isReentrega
             )
             // SKYBYTE_SIM1_CREDIT_WAIT_V1 — guardar no telefone antes do callback; sem USSD.
+            if ((tenantRefusal == "cache_sim1_insuficiente" || tenantRefusal == "limite_sim1") &&
+                devolverPedidoAoBot(pedidoJson, "1", tenantRefusal)) return
             if (tenantRefusal == "cache_sim1_insuficiente") {
                 pedidos.preparar(Pedido(
                     ref = ref, numero = numero, mb = mb, sim = "1", tentativa = 1,
@@ -1433,6 +1506,7 @@ class ExecutorService : Service() {
                     "precisa=$valorNecessario ref=$ref")
 
             if (valorNecessario > 0 && saldoPref < valorNecessario && saldoOutro < valorNecessario) {
+                if (devolverPedidoAoBot(pedidoJson, simPreferido, "mt_insuficiente")) return
                 Log.w(TAG,
                     "💳 Sem crédito MT em NENHUM SIM (pref=$saldoPref, outro=$saldoOutro) " +
                         "< ${valorNecessario}MT — guarda em espera")
@@ -1545,6 +1619,7 @@ class ExecutorService : Service() {
                     return
                 }
                 is SplitPlanner.Plan.Queue -> {
+                    if (devolverPedidoAoBot(pedidoJson, simPreferido, "limite_contadores")) return
                     Log.w(TAG, "⏸ Aguarda limite: " + plano.motivo + " ref=" + ref)
                     SyrexLog.w("LIMITE", "ref=" + ref + " → AGUARDA_LIMITE (" + plano.motivo + ")")
 
@@ -1559,6 +1634,7 @@ class ExecutorService : Service() {
                     return
                 }
                 is SplitPlanner.Plan.AguardaCredito -> {
+                    if (devolverPedidoAoBot(pedidoJson, simPreferido, "mb_insuficiente")) return
                     // 3.8 · A1 — faltava saldo: NÃO seguir para o USSD. O pedido
                     // fica guardado como AGUARDA_CREDITO e volta sozinho quando
                     // o saldo aparecer (SMS, *100# ou carregamento manual).
@@ -1616,6 +1692,7 @@ class ExecutorService : Service() {
             } else {
                 when (escolha.motivo) {
                     MotivoSim.LIMITE_CONTADORES -> {
+                        if (devolverPedidoAoBot(pedidoJson, simPreferido, "limite_contadores")) return
                         Log.w(TAG, "Limite atingido — $ref marcado AGUARDA_LIMITE")
                         SyrexLog.w("LIMITE", "ref=" + ref + " AGUARDA_LIMITE (limite_contadores)")
 
@@ -1629,6 +1706,7 @@ class ExecutorService : Service() {
                         return
                     }
                     MotivoSim.SALDO_INSUFICIENTE -> {
+                        if (devolverPedidoAoBot(pedidoJson, simPreferido, "mb_insuficiente")) return
                         val s1 = balanceStore.get("1").mb
                         val s2 = balanceStore.get("2").mb
                         Log.w(TAG, "Saldo insuficiente — pedido $ref (SIM1=$s1 SIM2=$s2)")
@@ -3268,7 +3346,7 @@ class ExecutorService : Service() {
 
             for (p in emEspera) {
                 if (!isRunning) return
-                if (bloqueadoOperacional(p.tipoPacote)) continue
+                if (pedidos.devolvido(p.ref) || bloqueadoOperacional(p.tipoPacote)) continue
 
                 val outroSim = if (p.sim == "2") "1" else "2"
                 val isCompra = p.tipoPacote != TipoPacote.DIARIO || (!paidRef(p.ref) && p.precoMT > 0)
@@ -3320,18 +3398,20 @@ class ExecutorService : Service() {
                         SyrexLog.i("CREDITO", "retomar repartido ref=" + p.ref + " " +
                             planoRepartir.parts.joinToString(",") { "SIM" + it.sim + "=" + it.mb + "MB" })
                         Log.i(TAG, "Saldo reposto com repartição — retomar ${p.ref}")
-                        pedidos.removerAguardaCredito(p.ref)
-                        executarSplit(
-                            refOriginal = p.ref,
-                            numero = p.numero,
-                            mbTotal = p.mb,
-                            tentativa = p.tentativa,
-                            tipoPacote = p.tipoPacote,
-                            produtoId = p.produtoId,
-                            precoMT = p.precoMT,
-                            parts = planoRepartir.parts,
-                            pedidoJsonOrigem = null
-                        )
+                        decisaoUssd.withLock {
+                            if (pedidos.devolvido(p.ref) || pedidos.removerAguardaCredito(p.ref) == null) return
+                            executarSplit(
+                                refOriginal = p.ref,
+                                numero = p.numero,
+                                mbTotal = p.mb,
+                                tentativa = p.tentativa,
+                                tipoPacote = p.tipoPacote,
+                                produtoId = p.produtoId,
+                                precoMT = p.precoMT,
+                                parts = planoRepartir.parts,
+                                pedidoJsonOrigem = null
+                            )
+                        }
                         return
                     }
                 }

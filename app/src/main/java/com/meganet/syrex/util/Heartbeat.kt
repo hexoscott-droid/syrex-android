@@ -164,7 +164,7 @@ object Heartbeat {
                 ultimoSucesso = System.currentTimeMillis()
                 ultimoErro = ""
                 totalEnvios.incrementAndGet()
-                aplicarLicencaDoResposta(resp.body(), ctx, s)
+                if (url == s.botUrl) aplicarLicencaDoResposta(resp.body(), ctx, s)
                 true to "Bot OK em ${latMs}ms (HTTP ${resp.code()})"
             } else {
                 totalFalhas.incrementAndGet()
@@ -204,7 +204,7 @@ object Heartbeat {
                 ultimoSucesso = System.currentTimeMillis()
                 ultimoErro = ""
                 totalEnvios.incrementAndGet()
-                aplicarLicencaDoResposta(resp.body(), ctx, s)
+                if (url == s.botUrl) aplicarLicencaDoResposta(resp.body(), ctx, s)
                 if (totalEnvios.get() % 10L == 0L) {
                     Log.d(TAG, "ok #${totalEnvios.get()}")
                 }
@@ -224,6 +224,7 @@ object Heartbeat {
      * estado sincronizado sem pedidos extra — e sem bloquear se vier null.
      */
     private fun aplicarLicencaDoResposta(json: JsonObject?, ctx: Context, s: SyrexSettings) {
+        s.devolverPedido = com.meganet.syrex.data.Devolucao.habilitada(json)
         if (json == null) return
         try {
             val lic = json.getAsJsonObject("licenca") ?: return
