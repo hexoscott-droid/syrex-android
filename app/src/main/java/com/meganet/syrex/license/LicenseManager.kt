@@ -214,7 +214,8 @@ class LicenseManager(
 
         return try {
             val resp = withContext(Dispatchers.IO) {
-                ApiClient.get(url).licencaStatus(settings.deviceId, tenantId)
+                val auth = settings.tokenEfetivo().takeIf { url.startsWith("https://") && it.isNotBlank() }
+                ApiClient.get(url).licencaStatus(settings.deviceId, tenantId, auth?.let { "Bearer $it" })
             }
             if (!resp.isSuccessful) {
                 Log.w(TAG, "Status licença HTTP ${resp.code()} (sem alterações)")

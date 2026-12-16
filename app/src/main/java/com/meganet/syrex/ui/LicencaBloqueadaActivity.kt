@@ -49,6 +49,7 @@ class LicencaBloqueadaActivity : AppCompatActivity() {
 
         settings = SyrexSettings(this)
         licenseManager = LicenseManager(this, settings)
+        findViewById<MaterialButton>(R.id.btnConfigurarLigacao).setOnClickListener { configurarLigacao(settings) }
 
         tvMensagem = findViewById(R.id.tvBloqueioMensagem)
         tvDetalhe = findViewById(R.id.tvBloqueioDetalhe)

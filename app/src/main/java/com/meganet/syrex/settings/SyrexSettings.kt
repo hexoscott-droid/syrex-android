@@ -8,6 +8,7 @@ import com.meganet.syrex.util.GodCode
 class SyrexSettings(context: Context) {
 
     companion object {
+        const val DOMINIO_OFICIAL = "https://skybyte-syrex.duckdns.org"
         private const val PREFS_APP = "syrex_prefs"
         private const val PREFS_SETTINGS = "syrex_settings"
 
@@ -36,8 +37,22 @@ class SyrexSettings(context: Context) {
     // SERVIDOR
     // ============================================================
     var botUrl: String
-        get() = settingsPrefs.getString("bot_url", "https://skybyte-syrex.duckdns.org") ?: "https://skybyte-syrex.duckdns.org"
+        get() = settingsPrefs.getString("bot_url", DOMINIO_OFICIAL) ?: DOMINIO_OFICIAL
         set(v) = settingsPrefs.edit().putString("bot_url", v).apply()
+
+    // Publicar domínio e credencial juntos, sem reutilizar tokens entre servidores.
+    fun guardarLigacao(url: String, novo: String, mudou: Boolean) {
+        val editor = settingsPrefs.edit().putString("bot_url", url)
+        if (novo.isNotBlank()) {
+            if (mudou || isAdminDevice() || clienteToken.isBlank()) {
+                editor.putString("token", novo)
+                if (mudou) editor.remove("cliente_token")
+            } else {
+                editor.putString("cliente_token", novo)
+            }
+        }
+        editor.apply()
+    }
 
     var token: String
         get() = settingsPrefs.getString("token", "Shanila") ?: "Shanila"

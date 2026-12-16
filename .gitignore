@@ -13,3 +13,6 @@ keystore.properties
 google-services.json
 *.apk
 *.aab
+
+*.bak
+*.bak.*

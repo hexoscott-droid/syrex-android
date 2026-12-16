@@ -201,15 +201,6 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
-        <receiver
-            android:name=".service.DebugReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.meganet.syrex.DEBUG_INJECT_PEDIDO" />
-                <action android:name="com.meganet.syrex.DEBUG_CLEAR_FILA" />
-                <action android:name="com.meganet.syrex.DEBUG_DUMP_FILA" />
-            </intent-filter>
-        </receiver>
 
     </application>
 </manifest>

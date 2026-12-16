@@ -13,6 +13,8 @@
 -keep class com.meganet.syrex.products.PackageProduct { *; }
 
 # Retrofit
+-keep interface com.meganet.syrex.api.SyrexApi { *; }
+-keep,allowobfuscation interface kotlin.coroutines.Continuation
 -keepattributes Signature, InnerClasses, EnclosingMethod
 -keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
 -keepclassmembers,allowshrinking,allowobfuscation interface * {
