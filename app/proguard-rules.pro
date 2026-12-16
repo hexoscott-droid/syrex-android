@@ -14,7 +14,6 @@
 
 # Retrofit
 -keep interface com.meganet.syrex.api.SyrexApi { *; }
--keep,allowobfuscation interface kotlin.coroutines.Continuation
 -keepattributes Signature, InnerClasses, EnclosingMethod
 -keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
 -keepclassmembers,allowshrinking,allowobfuscation interface * {
@@ -26,6 +25,17 @@
 -dontwarn org.conscrypt.**
 -keep,allowobfuscation,allowshrinking class retrofit2.Response
 -keep,allowobfuscation,allowshrinking interface retrofit2.Call
+
+# R8 full mode apaga as assinaturas genéricas das classes que não são
+# guardadas. O Retrofit lê Continuation<Response<JsonObject>> por reflexão
+# nas funções suspend; sem a assinatura dá
+# "Class cannot be cast to java.lang.reflect.ParameterizedType".
+-keep class kotlin.coroutines.Continuation { *; }
+-keep class kotlin.coroutines.CoroutineContext { *; }
+-keep class retrofit2.KotlinExtensions { *; }
+-keep class retrofit2.KotlinExtensions$* { *; }
+-if interface * { @retrofit2.http.* public *** *(...); }
+-keep,allowoptimization,allowshrinking,allowobfuscation class <3>
 
 # Gson (usado pelos modelos do Retrofit)
 -keep class com.google.gson.** { *; }

@@ -81,6 +81,17 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleRelease
 
+      - name: Verificar protecao R8 do Retrofit
+        shell: bash
+        run: |
+          set -euo pipefail
+          map=app/build/outputs/mapping/release/mapping.txt
+          test -f "$map"
+          grep -q '^kotlin.coroutines.Continuation -> kotlin.coroutines.Continuation:' "$map"
+          grep -q '^com.meganet.syrex.api.SyrexApi -> com.meganet.syrex.api.SyrexApi:' "$map"
+          grep -q '^com.google.gson.JsonObject -> com.google.gson.JsonObject:' "$map"
+          echo 'OK: Continuation, SyrexApi e JsonObject mantidos sem ofuscacao.'
+
       - name: Verificar assinatura da APK
         shell: bash
         run: |
