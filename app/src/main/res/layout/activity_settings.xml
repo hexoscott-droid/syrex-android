@@ -1196,6 +1196,15 @@
                         android:textSize="13sp"
                         android:fontFamily="monospace" />
 
+                    <TextView
+                        android:id="@+id/tvSobreAutor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Autor: S.R.C"
+                        android:textColor="@color/syrex_on_surface_variant"
+                        android:textSize="12sp" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCopiarDeviceId"
                         style="@style/Widget.Material3.Button.TextButton"

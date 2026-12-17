@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -121,6 +121,7 @@ jobs:
           VERSION_NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)
           test -n "$VERSION_CODE" || { echo 'ERRO: versionCode ausente em app/build.gradle.kts.'; exit 1; }
           test -n "$VERSION_NAME" || { echo 'ERRO: versionName ausente em app/build.gradle.kts.'; exit 1; }
+          echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"
           echo "Versao a publicar: ${VERSION_NAME} (codigo ${VERSION_CODE})"
 
           SHA256=$(sha256sum "$apk" | awk '{print $1}')
@@ -158,6 +159,15 @@ jobs:
             --data-binary @"$apk"
           echo
           echo 'OK: APK publicada no bot.'
+
+      - name: Publicar APK como GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION_NAME }}
+          name: Syrex v${{ env.VERSION_NAME }}
+          files: app/build/outputs/apk/release/app-release.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Disponibilizar APK assinada
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

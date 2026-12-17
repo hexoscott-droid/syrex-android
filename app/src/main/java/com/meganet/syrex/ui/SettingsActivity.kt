@@ -106,6 +106,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var tvSobreVersao: TextView
     private lateinit var tvSobreModelo: TextView
     private lateinit var tvSobreDeviceId: TextView
+    private lateinit var tvSobreAutor: TextView
     private lateinit var btnCopiarDeviceId: MaterialButton
 
     // GUARDAR
@@ -189,6 +190,7 @@ setContentView(R.layout.activity_settings)
         tvSobreVersao = findViewById(R.id.tvSobreVersao)
         tvSobreModelo = findViewById(R.id.tvSobreModelo)
         tvSobreDeviceId = findViewById(R.id.tvSobreDeviceId)
+        tvSobreAutor = findViewById(R.id.tvSobreAutor)
         btnCopiarDeviceId = findViewById(R.id.btnCopiarDeviceId)
         btnGuardar = findViewById(R.id.btnGuardar)
     }
@@ -250,6 +252,7 @@ setContentView(R.layout.activity_settings)
         tvSobreVersao.text = AppInfo.versaoCompleta(this)
         tvSobreModelo.text = AppInfo.modelo()
         tvSobreDeviceId.text = settings.deviceId
+        tvSobreAutor.text = "Autor: ${AppInfo.autor()}"
 
         actualizarEstadoPermissoes()
         actualizarLicencaUI()

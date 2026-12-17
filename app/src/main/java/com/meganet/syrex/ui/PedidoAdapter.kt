@@ -156,6 +156,10 @@ class PedidoAdapter(
                 onItemLongClick(p)
                 true
             }
+
+            // Animação suave de entrada para transferências/pedidos
+            itemView.alpha = 0f
+            itemView.animate().alpha(1f).setDuration(180).start()
         }
 
         private fun descricao(p: Pedido): String = when (p.tipoPacote) {

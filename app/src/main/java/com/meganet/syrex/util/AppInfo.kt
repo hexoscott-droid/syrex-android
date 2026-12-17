@@ -36,6 +36,8 @@ object AppInfo {
         return "$fabricante $modelo"
     }
 
+    fun autor(): String = "S.R.C"
+
     fun versaoCompleta(context: Context): String {
         return "Syrex ${versaoApp(context)} · Android ${versaoAndroid()} (SDK ${sdkAndroid()})"
     }
