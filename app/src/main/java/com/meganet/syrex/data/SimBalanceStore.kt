@@ -212,6 +212,7 @@ class SimBalanceStore(context: Context) {
      */
     fun limparTudo() {
         prefs.edit().clear().apply()
+        try { com.meganet.syrex.util.CacheSync.notificar(appContext) } catch (_: Exception) {}
     }
 
     // ============================================================
