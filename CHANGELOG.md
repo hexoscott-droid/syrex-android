@@ -1,5 +1,10 @@
 # Novidades do Syrex
 
+## 3.12
+
+- Sincronização centralizada de caches (saldo MB/MT, contadores e limites de SIM1 e SIM2): qualquer alteração dispara heartbeat com o estado completo para o bot, independentemente da origem (SMS, USSD, execução de pedido, ajuste manual).
+- Stores passam a notificar automaticamente as mutações, evitando desfasamento entre app e bot.
+
 ## 3.11
 
 - Envio de heartbeat após alteração de saldo/limite (SMS, reset manual, ajuste nas definições, consulta e recarga manual), para o bot libertar bloqueios de devolução quando o recurso se repõe.

@@ -18,7 +18,8 @@ import org.json.JSONObject
  */
 class SimBalanceStore(context: Context) {
 
-    private val prefs = context.getSharedPreferences("syrex_balance", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("syrex_balance", Context.MODE_PRIVATE)
 
     // ============================================================
     // LEITURA
@@ -65,6 +66,9 @@ class SimBalanceStore(context: Context) {
             put("origem", balance.origem.name)
         }
         prefs.edit().putString("sim_$sim", o.toString()).apply()
+        // Sincronização centralizada: qualquer alteração de cache dispara
+        // heartbeat com o estado completo (SIM1 + SIM2) para o bot.
+        try { com.meganet.syrex.util.CacheSync.notificar(appContext) } catch (_: Exception) {}
     }
 
     // ============================================================

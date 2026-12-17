@@ -310,6 +310,7 @@ atualizarKeepScreenOn()
         setContentView(R.layout.activity_main)
 
         settings = SyrexSettings(this)
+        com.meganet.syrex.util.CacheSync.registrar(this)
         contador = ContadorStore(settings)
         stats = StatsManager(settings)
         pedidos = PedidoStore(this)

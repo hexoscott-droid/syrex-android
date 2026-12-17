@@ -478,6 +478,7 @@ class ExecutorService : Service() {
         Log.i(TAG, "onCreate")
         instanciaViva = this   // 3.8 · A0 — permite acordar a retoma de fora
         settings = SyrexSettings(applicationContext)
+        com.meganet.syrex.util.CacheSync.registrar(applicationContext)
         contador = ContadorStore(settings)
         stats = StatsManager(settings)
         pedidos = PedidoStore(applicationContext)

@@ -312,11 +312,11 @@ class SyrexSettings(context: Context) {
     // ============================================================
     var limiteSim1: Int
         get() = settingsPrefs.getInt("limite_sim1", 10)
-        set(v) = settingsPrefs.edit().putInt("limite_sim1", v).apply()
+        set(v) { settingsPrefs.edit().putInt("limite_sim1", v).apply(); try { com.meganet.syrex.util.CacheSync.notificar() } catch (_: Exception) {} }
 
     var limiteSim2: Int
         get() = settingsPrefs.getInt("limite_sim2", 10)
-        set(v) = settingsPrefs.edit().putInt("limite_sim2", v).apply()
+        set(v) { settingsPrefs.edit().putInt("limite_sim2", v).apply(); try { com.meganet.syrex.util.CacheSync.notificar() } catch (_: Exception) {} }
 
     // ============================================================
     // POLL
@@ -412,11 +412,11 @@ class SyrexSettings(context: Context) {
     // ============================================================
     var countSim1: Int
         get() = appPrefs.getInt("count_sim1", 0)
-        set(v) = appPrefs.edit().putInt("count_sim1", v).apply()
+        set(v) { appPrefs.edit().putInt("count_sim1", v).apply(); try { com.meganet.syrex.util.CacheSync.notificar() } catch (_: Exception) {} }
 
     var countSim2: Int
         get() = appPrefs.getInt("count_sim2", 0)
-        set(v) = appPrefs.edit().putInt("count_sim2", v).apply()
+        set(v) { appPrefs.edit().putInt("count_sim2", v).apply(); try { com.meganet.syrex.util.CacheSync.notificar() } catch (_: Exception) {} }
 
     var contadoresDia: String
         get() = appPrefs.getString("contadores_dia", "") ?: ""
