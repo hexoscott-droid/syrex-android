@@ -71,6 +71,7 @@ import com.meganet.syrex.ui.PedidoAdapter
 import com.meganet.syrex.ui.ErrorsActivity
 import com.meganet.syrex.ui.SettingsActivity
 import com.meganet.syrex.ui.TimelineActivity
+import com.meganet.syrex.update.AppUpdater
 import com.meganet.syrex.ussd.SyrexAccessibilityService
 import com.meganet.syrex.ussd.TransferEngine
 import com.meganet.syrex.ussd.TransferRequest
@@ -363,6 +364,9 @@ atualizarKeepScreenOn()
             verificarLicencaUI(forcar = true)
         }
 
+        // Verificação de atualização do app (no máximo 1x/24h).
+        AppUpdater.verificarAoAbrir(this)
+
         if (!UssdHelper.hasCallPermission(this)) {
             ActivityCompat.requestPermissions(
                 this,
@@ -418,6 +422,7 @@ atualizarKeepScreenOn()
         atualizarKeepScreenOn()
         NetworkGate.init(this)
         reconciliarEstadoMotor()
+        AppUpdater.retomarPendente(this)
         actualizarTudo()
         actualizarIconeVoz()
         actualizarVinculoUI()

@@ -107,6 +107,58 @@ jobs:
         shell: bash
         run: rm -rf -- .ci-signing keystore.properties
 
+      - name: Publicar atualizacao no bot
+        shell: bash
+        env:
+          SYREX_APP_PUBLISH_TOKEN: ${{ secrets.SYREX_APP_PUBLISH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "${SYREX_APP_PUBLISH_TOKEN:-}" || { echo 'ERRO: secret SYREX_APP_PUBLISH_TOKEN ausente.'; exit 1; }
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -f "$apk"
+
+          VERSION_CODE=$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' app/build.gradle.kts | head -n 1)
+          VERSION_NAME=$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)
+          test -n "$VERSION_CODE" || { echo 'ERRO: versionCode ausente em app/build.gradle.kts.'; exit 1; }
+          test -n "$VERSION_NAME" || { echo 'ERRO: versionName ausente em app/build.gradle.kts.'; exit 1; }
+          echo "Versao a publicar: ${VERSION_NAME} (codigo ${VERSION_CODE})"
+
+          SHA256=$(sha256sum "$apk" | awk '{print $1}')
+          echo "SHA-256: ${SHA256}"
+
+          CHANGELOG_B64=$(python3 - "$VERSION_NAME" <<'PY'
+          import base64
+          import json
+          import re
+          import sys
+
+          versao = sys.argv[1]
+          texto = open('CHANGELOG.md', encoding='utf-8').read()
+          m = re.search(rf'^##\s+{re.escape(versao)}(?:\s|$)(.*?)(?=^##\s|\Z)', texto, re.M | re.S)
+          if not m:
+              raise SystemExit(f'ERRO: secao ## {versao} ausente em CHANGELOG.md.')
+          itens = [re.sub(r'^[-*]\s+', '', linha).strip() for linha in m.group(1).splitlines()]
+          itens = [i for i in itens if i]
+          if not itens:
+              raise SystemExit(f'ERRO: novidades vazias em CHANGELOG.md para {versao}.')
+          print(base64.b64encode(json.dumps(itens, ensure_ascii=False).encode('utf-8')).decode('ascii'))
+          PY
+          )
+          test -n "$CHANGELOG_B64" || { echo 'ERRO: novidades nao encontradas em CHANGELOG.md.'; exit 1; }
+
+          curl -fsS --fail-with-body --retry 2 --retry-delay 3 --max-time 300 -X POST \
+            "https://skybyte-syrex.duckdns.org/api/app/publicar" \
+            -H "Authorization: Bearer ${SYREX_APP_PUBLISH_TOKEN}" \
+            -H "Content-Type: application/octet-stream" \
+            -H "X-Version-Code: ${VERSION_CODE}" \
+            -H "X-Version-Name: ${VERSION_NAME}" \
+            -H "X-Min-Version-Code: 0" \
+            -H "X-Sha256: ${SHA256}" \
+            -H "X-Changelog-B64: ${CHANGELOG_B64}" \
+            --data-binary @"$apk"
+          echo
+          echo 'OK: APK publicada no bot.'
+
       - name: Disponibilizar APK assinada
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
