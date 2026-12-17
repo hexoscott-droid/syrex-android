@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Atualização dentro do app: abrir o instalador da APK descarregada -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- ==================== Telefone / USSD ==================== -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -51,6 +54,17 @@
              Fecha o vector de roubo de token do device legítimo.
              usesCleartextTraffic mantém-se true enquanto o Skybyte servir http://;
              migração para https:// é alteração coordenada com o servidor (Fase 6). -->
+
+        <!-- ==================== FileProvider (APK de atualização) ==================== -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- ==================== MainActivity ==================== -->
         <activity

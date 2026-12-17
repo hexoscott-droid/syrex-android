@@ -19,6 +19,7 @@ import com.meganet.syrex.R
 import com.meganet.syrex.data.ContadorStore
 import com.meganet.syrex.license.LicenseManager
 import com.meganet.syrex.settings.SyrexSettings
+import com.meganet.syrex.update.AppUpdater
 import com.meganet.syrex.ussd.UssdPassosPadrao
 import com.meganet.syrex.util.AppInfo
 import com.meganet.syrex.util.PermissionsHelper
@@ -330,6 +331,10 @@ setContentView(R.layout.activity_settings)
 
         btnRenovarLicenca.setOnClickListener {
             startActivity(Intent(this, LicencaActivity::class.java))
+        }
+
+        findViewById<MaterialButton>(R.id.btnProcurarAtualizacao)?.setOnClickListener {
+            AppUpdater.verificarManual(this)
         }
     }
 

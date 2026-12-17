@@ -71,4 +71,8 @@ interface SyrexApi {
     /** v2.4 — heartbeat periódico (60s) */
     @POST("api/syrex/heartbeat")
     suspend fun heartbeat(@Body body: JsonObject): Response<JsonObject>
+
+    /** Versão publicada do app (atualização dentro do app) — sem token. */
+    @GET("api/app/versao")
+    suspend fun appVersao(): Response<JsonObject>
 }
