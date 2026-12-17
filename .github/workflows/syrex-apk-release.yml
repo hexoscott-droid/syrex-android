@@ -147,7 +147,7 @@ jobs:
           )
           test -n "$CHANGELOG_B64" || { echo 'ERRO: novidades nao encontradas em CHANGELOG.md.'; exit 1; }
 
-          curl -sS --fail-with-body --retry 2 --retry-delay 3 --max-time 300 -X POST \
+          HTTP_CODE=$(curl -sS -o /tmp/publicar-resposta.txt -w '%{http_code}' --retry 2 --retry-delay 3 --max-time 300 -X POST \
             "https://skybyte-syrex.duckdns.org/api/app/publicar" \
             -H "Authorization: Bearer ${SYREX_APP_PUBLISH_TOKEN}" \
             -H "Content-Type: application/octet-stream" \
@@ -156,9 +156,16 @@ jobs:
             -H "X-Min-Version-Code: 0" \
             -H "X-Sha256: ${SHA256}" \
             -H "X-Changelog-B64: ${CHANGELOG_B64}" \
-            --data-binary @"$apk"
+            --data-binary @"$apk")
+          echo "HTTP ${HTTP_CODE}"
+          cat /tmp/publicar-resposta.txt 2>/dev/null || true
           echo
-          echo 'OK: APK publicada no bot.'
+          if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "201" ] || [ "$HTTP_CODE" = "409" ]; then
+            echo 'OK: APK publicada no bot (ou ja publicada).'
+          else
+            echo 'ERRO: falha ao publicar no bot.'
+            exit 1
+          fi
 
       - name: Remover release/tag existente (idempotente)
         env:
