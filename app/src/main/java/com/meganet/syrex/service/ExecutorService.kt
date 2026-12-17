@@ -255,6 +255,8 @@ class ExecutorService : Service() {
                     proximaRevisao = 0L
                     delay(500L) // estabilização
                     if (!isRunning) return@launch
+                    // Nada de transferências antigas executa ao voltar a rede.
+                    filaLocal.limparTransferenciasPendentes()
                     val ws = webSocket
                     if (ws != null && !ws.isOnline && settings.usaWebSocket()) {
                         Log.i(TAG, "🔄 Rede voltou — forçando reconnect WS imediato")
@@ -336,6 +338,7 @@ class ExecutorService : Service() {
         val saldos = transferEngine.balanceStore()
         val body = JsonObject().apply {
             addProperty("status", "DEVOLVER")
+            addProperty("estado", "DEVOLVER")
             addProperty("device_id", settings.deviceId)
             addProperty("ref", ref)
             addProperty("numero", obj.str("numero"))
@@ -343,8 +346,14 @@ class ExecutorService : Service() {
             addProperty("sim", sim)
             addProperty("tentativa", tentativa)
             addProperty("tipoPacote", obj.str("tipoPacote", obj.str("tipo_pacote", "DIARIO")))
+            addProperty("produtoId", obj.str("produtoId", obj.str("produto_id")))
+            addProperty("precoMT", obj.intVal("precoMT", obj.intVal("preco_mt")))
             addProperty("motivo", motivo)
             addProperty("erro_motivo", motivo)
+            addProperty("count_sim1", contador.countSim1())
+            addProperty("count_sim2", contador.countSim2())
+            addProperty("limite_sim1", contador.limiteSim1())
+            addProperty("limite_sim2", contador.limiteSim2())
             for (id in listOf("1", "2")) {
                 val saldo = saldos.get(id)
                 addProperty("saldo_sim$id", saldo.mb ?: -1)
@@ -356,6 +365,9 @@ class ExecutorService : Service() {
         }
         identificar(ref, body)
         if (!pedidos.devolver(ref, tentativa, reentrega, body, settings.botUrl)) return false
+        com.meganet.syrex.util.Heartbeat.enviarAgora(
+            applicationContext, settings, contador, pedidos, filaLocal, "saldo"
+        )
         SyrexLog.i("DEVOLVER", "$ref $motivo — sem USSD, callback persistido")
         return true
     }
@@ -494,6 +506,8 @@ class ExecutorService : Service() {
         }
 
         SyrexLog.i("SVC", "onCreate rede=${NetworkGate.estadoAtual} modo=${settings.modoEntrega} fila=${filaLocal.tamanho()}")
+        // EXECUÇÃO SEGURA V1 — ao abrir o app, descartar transferências locais antigas.
+        filaLocal.descartarTransferenciasAntigas()
 
         if (temCallbacksPendentes()) {
             // Callbacks pendentes correm em background sem travar busy
@@ -789,6 +803,15 @@ class ExecutorService : Service() {
                 }
                 SyrexLog.i("WS", "estado=$wsEstado")
                 actualizarNotificacao()
+                if (st == SyrexWebSocket.Estado.ONLINE) {
+                    // Ao (re)ligar: nada antigo executa; heartbeat imediato para o bot.
+                    scope.launch {
+                        filaLocal.descartarTransferenciasAntigas()
+                        com.meganet.syrex.util.Heartbeat.enviarAgora(
+                            applicationContext, settings, contador, pedidos, filaLocal, "saldo"
+                        )
+                    }
+                }
             },
             onControle = { obj ->
                 if (isRunning) scope.launch { processarControle(obj) }
@@ -1198,6 +1221,12 @@ class ExecutorService : Service() {
             settings.servicoPausado = true
             actualizarNotificacao()
             delay(60_000L)
+            return
+        }
+        // EXECUÇÃO SEGURA V1 — com WS configurado, o poll não recebe trabalho
+        // enquanto o WS estiver fechado (o bot considera o telefone offline).
+        if (settings.usaWebSocket() && webSocket?.isOnline != true) {
+            SyrexLog.i("POLL", "skip — WS fechado (sem poll de pedidos)")
             return
         }
         val body = JsonObject().apply {
@@ -2491,8 +2520,21 @@ class ExecutorService : Service() {
             addProperty("tentativa", tentativa)
             addProperty("erro_motivo", if (statusFinal != "OK") "parcial_ou_falha" else "")
             addProperty("device_id", settings.deviceId)
+            pedidos.atribuicao(ref)?.let { addProperty("assignment_id", it) }
+            pedidos.execucao(ref)?.let { addProperty("execution_id", it) }
             addProperty("count_sim1", contador.countSim1())
             addProperty("count_sim2", contador.countSim2())
+            addProperty("limite_sim1", contador.limiteSim1())
+            addProperty("limite_sim2", contador.limiteSim2())
+            try {
+                val bStore = transferEngine.balanceStore()
+                val b1 = bStore.get("1")
+                val b2 = bStore.get("2")
+                addProperty("saldo_sim1", b1.mb ?: -1)
+                addProperty("saldo_sim2", b2.mb ?: -1)
+                addProperty("saldo_mt_sim1", b1.mt ?: -1)
+                addProperty("saldo_mt_sim2", b2.mt ?: -1)
+            } catch (_: Exception) {}
             addProperty("timestamp", System.currentTimeMillis() / 1000)
             addProperty("tipoPacote", tipoPacote.name)
             addProperty("produtoId", produtoId)
@@ -2500,6 +2542,9 @@ class ExecutorService : Service() {
         }
 
         enfileirarCallbackDuravel(ref, body)
+        com.meganet.syrex.util.Heartbeat.enviarAgora(
+            applicationContext, settings, contador, pedidos, filaLocal, "saldo"
+        )
         try {
             val resp = withContext(Dispatchers.IO) {
                 ApiClient.get(url).transferiste(body)
@@ -2540,10 +2585,24 @@ class ExecutorService : Service() {
             addProperty("limite_sim1", contador.limiteSim1())
             addProperty("limite_sim2", contador.limiteSim2())
             addProperty("device_id", settings.deviceId)
+            pedidos.atribuicao(ref)?.let { addProperty("assignment_id", it) }
+            pedidos.execucao(ref)?.let { addProperty("execution_id", it) }
+            try {
+                val bStore = transferEngine.balanceStore()
+                val b1 = bStore.get("1")
+                val b2 = bStore.get("2")
+                addProperty("saldo_sim1", b1.mb ?: -1)
+                addProperty("saldo_sim2", b2.mb ?: -1)
+                addProperty("saldo_mt_sim1", b1.mt ?: -1)
+                addProperty("saldo_mt_sim2", b2.mt ?: -1)
+            } catch (_: Exception) {}
             addProperty("timestamp", System.currentTimeMillis() / 1000)
         }
 
         enfileirarCallbackDuravel(ref, body)
+        com.meganet.syrex.util.Heartbeat.enviarAgora(
+            applicationContext, settings, contador, pedidos, filaLocal, "saldo"
+        )
         if (!NetworkGate.refresh()) {
             SyrexLog.w("LIMITE", "callback limite offline — fila ref=" + ref)
             return
@@ -2668,14 +2727,20 @@ class ExecutorService : Service() {
                 addProperty("erro_texto", r.respostaOperadora.take(500))
             }
             addProperty("device_id", settings.deviceId)
+            pedidos.atribuicao(req.ref)?.let { addProperty("assignment_id", it) }
+            pedidos.execucao(req.ref)?.let { addProperty("execution_id", it) }
             addProperty("count_sim1", contador.countSim1())
             addProperty("count_sim2", contador.countSim2())
             addProperty("limite_sim1", contador.limiteSim1())
             addProperty("limite_sim2", contador.limiteSim2())
             try {
                 val bStore = transferEngine.balanceStore()
-                addProperty("saldo_sim1", bStore.get("1").mb ?: -1)
-                addProperty("saldo_sim2", bStore.get("2").mb ?: -1)
+                val b1 = bStore.get("1")
+                val b2 = bStore.get("2")
+                addProperty("saldo_sim1", b1.mb ?: -1)
+                addProperty("saldo_sim2", b2.mb ?: -1)
+                addProperty("saldo_mt_sim1", b1.mt ?: -1)
+                addProperty("saldo_mt_sim2", b2.mt ?: -1)
             } catch (_: Exception) {}
             if (r.passoOndeFalhou > 0) {
                 addProperty("passo_onde_falhou", r.passoOndeFalhou)
@@ -2702,6 +2767,10 @@ class ExecutorService : Service() {
             }
         }
         enfileirarCallbackDuravel(req.ref, body)
+        // Heartbeat extra com saldos frescos (o bot usa para filtrar pedidos).
+        com.meganet.syrex.util.Heartbeat.enviarAgora(
+            applicationContext, settings, contador, pedidos, filaLocal, "saldo"
+        )
         SyrexLog.i("CB", "enfileirado ${req.ref}")
 
         for ((i, delayMs) in RETRY_INTERVALOS.withIndex()) {
@@ -2759,12 +2828,19 @@ class ExecutorService : Service() {
             addProperty("erro_motivo", motivo)
             addProperty("erro_texto", motivo)
             addProperty("device_id", settings.deviceId)
+            pedidos.atribuicao(ref)?.let { addProperty("assignment_id", it) }
+            pedidos.execucao(ref)?.let { addProperty("execution_id", it) }
             addProperty("count_sim1", contador.countSim1())
             addProperty("count_sim2", contador.countSim2())
             addProperty("limite_sim1", contador.limiteSim1())
             addProperty("limite_sim2", contador.limiteSim2())
             addProperty("saldo_sim1", s1 ?: -1)
             addProperty("saldo_sim2", s2 ?: -1)
+            try {
+                val bStore = transferEngine.balanceStore()
+                addProperty("saldo_mt_sim1", bStore.get("1").mt ?: -1)
+                addProperty("saldo_mt_sim2", bStore.get("2").mt ?: -1)
+            } catch (_: Exception) {}
             // motivo_humano_cb_err — sintonia bot v3.5
             val humanoErr = com.meganet.syrex.util.ErrorTranslator.traduzirMotivoTexto(motivo)
             if (humanoErr.isNotBlank()) addProperty("motivo_humano", humanoErr)
@@ -2772,6 +2848,9 @@ class ExecutorService : Service() {
             addProperty("timestamp", System.currentTimeMillis() / 1000)
         }
         enfileirarCallbackDuravel(ref, body)
+        com.meganet.syrex.util.Heartbeat.enviarAgora(
+            applicationContext, settings, contador, pedidos, filaLocal, "saldo"
+        )
         if (!NetworkGate.refresh()) {
             SyrexLog.w("CB", "erro $motivo offline — fila")
             return
@@ -2852,6 +2931,9 @@ class ExecutorService : Service() {
         }
         if (!NetworkGate.refresh()) {
             enfileirarCallbackDuravel(ref, body)
+            com.meganet.syrex.util.Heartbeat.enviarAgora(
+                applicationContext, settings, contador, pedidos, filaLocal, "saldo"
+            )
             SyrexLog.w("CONSULTA", "offline — fila")
             return
         }
@@ -2867,6 +2949,9 @@ class ExecutorService : Service() {
             enfileirarCallbackDuravel(ref, body)
             Log.e(TAG, "Consulta ERRO: ${e.message}")
         }
+        com.meganet.syrex.util.Heartbeat.enviarAgora(
+            applicationContext, settings, contador, pedidos, filaLocal, "saldo"
+        )
 
         // 3.5 · dizer o saldo que ficou registado (o mesmo que foi para o bot)
         // 3.7 · mas com a idade do dado: cache não é "agora", e sem leitura
@@ -3123,6 +3208,8 @@ class ExecutorService : Service() {
                             addProperty("tentativa", pOrig?.tentativa ?: 1)
                             addProperty("erro_motivo", "cancelado_numero")
                             addProperty("device_id", settings.deviceId)
+                            pedidos.atribuicao(ref)?.let { addProperty("assignment_id", it) }
+                            pedidos.execucao(ref)?.let { addProperty("execution_id", it) }
                             addProperty("timestamp", System.currentTimeMillis() / 1000)
                         }
                         enfileirarCallbackDuravel(ref, body)
