@@ -175,6 +175,64 @@ class FilaLocalStore(context: Context) {
     }
 
     // ============================================================
+    // EXECUÇÃO SEGURA V1 — nada antigo executa ao abrir/reconectar
+    // ============================================================
+
+    private fun ehConsulta(json: String): Boolean = try {
+        val o = JSONObject(json)
+        o.optString("acao", "").equals("consulta", ignoreCase = true) ||
+            o.optString("ref", "").startsWith("CONSULTA_")
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun iniciadoEm(json: String): Long = try {
+        val o = JSONObject(json)
+        val v = o.optLong("enfileiradoEm", 0L)
+        if (v > 0L) v else o.optLong("criadoEm", 0L)
+    } catch (_: Exception) {
+        0L
+    }
+
+    /** Remove da fila as transferências pendentes. Consultas ficam. */
+    fun limparTransferenciasPendentes(): Int = synchronized(LOCK) {
+        val queue = getQueue()
+        val ficam = queue.filter { ehConsulta(it) }
+        val removidos = queue.size - ficam.size
+        if (removidos > 0) {
+            val edit = prefs.edit()
+            saveQueue(ficam, edit)
+            retidos().forEach { (ref, json) ->
+                if (!ehConsulta(json)) edit.remove(REVISAO + ref)
+            }
+            edit.commit()
+            Log.i(TAG, "Fila: $removidos transferência(s) pendente(s) descartada(s)")
+        }
+        removidos
+    }
+
+    /** Descarta transferências com mais de [ttlMs] na fila (pedido velho expira no bot). */
+    fun descartarTransferenciasAntigas(ttlMs: Long = 120_000L): Int = synchronized(LOCK) {
+        val agora = System.currentTimeMillis()
+        val queue = getQueue()
+        val ficam = queue.filter { json ->
+            ehConsulta(json) || (iniciadoEm(json) > 0L && (agora - iniciadoEm(json)) <= ttlMs)
+        }
+        val removidos = queue.size - ficam.size
+        if (removidos > 0) {
+            val edit = prefs.edit()
+            saveQueue(ficam, edit)
+            retidos().forEach { (ref, json) ->
+                val t = iniciadoEm(json)
+                if (!ehConsulta(json) && t > 0L && (agora - t) > ttlMs) edit.remove(REVISAO + ref)
+            }
+            edit.commit()
+            Log.i(TAG, "Fila: $removidos transferência(s) antiga(s) descartada(s)")
+        }
+        removidos
+    }
+
+    // ============================================================
     // ESTADO PAUSADA / RODANDO
     // ============================================================
 

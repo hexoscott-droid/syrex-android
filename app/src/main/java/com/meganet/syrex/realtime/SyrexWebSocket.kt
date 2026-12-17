@@ -49,7 +49,7 @@ class SyrexWebSocket(
         private const val MAX_BACKOFF_MS = 60_000L
         private const val REASON_REPLACED = "replaced_by_new_connection"
 
-        fun buildWsUrl(botUrl: String, deviceId: String): String {
+        fun buildWsUrl(botUrl: String, deviceId: String, token: String = ""): String {
             val input = botUrl.trim()
             require(input.isNotEmpty()) { "URL do bot vazio" }
 
@@ -78,6 +78,9 @@ class SyrexWebSocket(
                 part.isNotBlank() && part.substringBefore('=').lowercase() !in setOf("token", "device_id")
             }.toMutableList()
 
+            if (token.isNotBlank()) {
+                queryParts += "token=${java.net.URLEncoder.encode(token, "UTF-8")}"
+            }
             if (deviceId.isNotBlank()) {
                 queryParts += "device_id=${java.net.URLEncoder.encode(deviceId, "UTF-8")}"
             }
@@ -188,7 +191,7 @@ class SyrexWebSocket(
         cancelPing()
 
         setEstado(Estado.A_LIGAR)
-        val url = buildWsUrl(botUrl, deviceId)
+        val url = buildWsUrl(botUrl, deviceId, token)
         Log.i(TAG, "A ligar → $url")
 
         val ok = client ?: OkHttpClient.Builder()
@@ -216,6 +219,12 @@ class SyrexWebSocket(
             lastPongAt = System.currentTimeMillis()
             setEstado(Estado.ONLINE)
             startPingLoop()
+            // Autenticação explícita no canal (token também vai no URL).
+            sendJson(JsonObject().apply {
+                addProperty("event", "auth")
+                addProperty("token", token)
+                addProperty("device_id", deviceId)
+            })
             // v2.1: pede entrega imediata de jobs em fila no bot
             sendReady()
         }

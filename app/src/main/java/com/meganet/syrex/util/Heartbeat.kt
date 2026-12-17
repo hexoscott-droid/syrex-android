@@ -127,6 +127,49 @@ object Heartbeat {
     }
 
     /**
+     * Heartbeat extra não bloqueante: enviar após cada transferência ou
+     * consulta de saldo (tipo = "saldo") e logo após ligar o WebSocket.
+     */
+    fun enviarAgora(
+        context: Context,
+        s: SyrexSettings,
+        c: ContadorStore,
+        p: PedidoStore,
+        f: FilaLocalStore,
+        tipo: String = ""
+    ) {
+        val ctx = context.applicationContext
+        appCtx = ctx
+        settings = s
+        contador = c
+        pedidos = p
+        filaLocal = f
+        scope.launch {
+            try {
+                val url = s.botUrl.trim()
+                if (url.isEmpty() || s.tokenEfetivo().isEmpty() || s.deviceId.isEmpty()) return@launch
+                val body = buildBody(ctx, s)
+                if (tipo.isNotBlank()) body.addProperty("tipo", tipo)
+                val resp = withContext(Dispatchers.IO) { ApiClient.get(url).heartbeat(body) }
+                if (resp.isSuccessful) {
+                    ultimoSucesso = System.currentTimeMillis()
+                    ultimoErro = ""
+                    totalEnvios.incrementAndGet()
+                    if (url == s.botUrl) aplicarLicencaDoResposta(resp.body(), ctx, s)
+                } else {
+                    totalFalhas.incrementAndGet()
+                    ultimoErro = "HTTP ${resp.code()}"
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                totalFalhas.incrementAndGet()
+                ultimoErro = e.message?.take(200) ?: "erro"
+            }
+        }
+    }
+
+    /**
      * Dispara um heartbeat imediato (ex.: botão Sync / Diagnóstico) e devolve
      * Pair(sucesso, mensagem com latência em ms).
      */
