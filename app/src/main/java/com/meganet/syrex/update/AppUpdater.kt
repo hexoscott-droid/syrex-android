@@ -13,6 +13,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.meganet.syrex.BuildConfig
@@ -62,7 +63,7 @@ object AppUpdater {
         val ultima = prefs.getLong(KEY_ULTIMA_VERIFICACAO, 0L)
         if (agora - ultima < INTERVALO_MS) return
         prefs.edit().putLong(KEY_ULTIMA_VERIFICACAO, agora).apply()
-        activity.lifecycleScope.launch {
+        (activity as? LifecycleOwner)?.lifecycleScope?.launch {
             val info = verificarRemoto() ?: return@launch
             if (activity.isFinishing || activity.isDestroyed) return@launch
             if (info.versionCode > BuildConfig.VERSION_CODE) mostrarDialogo(activity, info)
@@ -72,7 +73,7 @@ object AppUpdater {
     /** Verificação manual em Definições → Sobre. */
     fun verificarManual(activity: Activity) {
         Toast.makeText(activity, "A procurar atualização…", Toast.LENGTH_SHORT).show()
-        activity.lifecycleScope.launch {
+        (activity as? LifecycleOwner)?.lifecycleScope?.launch {
             val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             prefs.edit().putLong(KEY_ULTIMA_VERIFICACAO, System.currentTimeMillis()).apply()
             val info = verificarRemoto()
@@ -108,7 +109,8 @@ object AppUpdater {
         try {
             val resp = ApiClient.get(SyrexSettings.DOMINIO_OFICIAL).appVersao()
             if (!resp.isSuccessful) return@withContext null
-            val body = resp.body() ?: return@withContext null
+            val json = resp.body()?.toString() ?: return@withContext null
+            val body = JSONObject(json)
             if (!body.optBoolean("ok", false)) return@withContext null
             val versionCode = body.optInt("versionCode", 0)
             val versionName = body.optString("versionName", "").trim()
@@ -116,7 +118,7 @@ object AppUpdater {
             val sha256 = body.optString("sha256", "").trim()
             if (versionCode <= 0 || apkUrl.isBlank() || sha256.isBlank()) return@withContext null
             val changelog = ArrayList<String>()
-            body.optJsonArray("changelog")?.let { arr ->
+            body.optJSONArray("changelog")?.let { arr ->
                 for (i in 0 until arr.size()) {
                     val linha = arr.optString(i, "").trim()
                     if (linha.isNotEmpty()) changelog.add(linha)
@@ -234,7 +236,7 @@ object AppUpdater {
         dialog.show()
 
         val handler = Handler(Looper.getMainLooper())
-        activity.lifecycleScope.launch {
+        (activity as? LifecycleOwner)?.lifecycleScope?.launch {
             val resultado = withContext(Dispatchers.IO) {
                 try {
                     val ficheiro = descarregar(activity, info) { pct ->
