@@ -146,7 +146,7 @@ jobs:
           )
           test -n "$CHANGELOG_B64" || { echo 'ERRO: novidades nao encontradas em CHANGELOG.md.'; exit 1; }
 
-          curl -fsS --fail-with-body --retry 2 --retry-delay 3 --max-time 300 -X POST \
+          curl -sS --fail-with-body --retry 2 --retry-delay 3 --max-time 300 -X POST \
             "https://skybyte-syrex.duckdns.org/api/app/publicar" \
             -H "Authorization: Bearer ${SYREX_APP_PUBLISH_TOKEN}" \
             -H "Content-Type: application/octet-stream" \
