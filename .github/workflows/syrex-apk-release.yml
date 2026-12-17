@@ -160,12 +160,22 @@ jobs:
           echo
           echo 'OK: APK publicada no bot.'
 
+      - name: Remover release/tag existente (idempotente)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          gh release delete "v${{ env.VERSION_NAME }}" --yes 2>/dev/null
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" --delete "refs/tags/v${{ env.VERSION_NAME }}" 2>/dev/null
+          exit 0
+
       - name: Publicar APK como GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION_NAME }}
           name: Syrex v${{ env.VERSION_NAME }}
           files: app/build/outputs/apk/release/app-release.apk
+          overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

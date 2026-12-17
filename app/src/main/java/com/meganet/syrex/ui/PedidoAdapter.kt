@@ -157,9 +157,15 @@ class PedidoAdapter(
                 true
             }
 
-            // Animação suave de entrada para transferências/pedidos
-            itemView.alpha = 0f
-            itemView.animate().alpha(1f).setDuration(180).start()
+            // Animação suave de entrada para transferências/pedidos (só na primeira exibição,
+            // para evitar flicker ao reciclar vistas durante o scroll).
+            if (itemView.tag != p.ref) {
+                itemView.tag = p.ref
+                itemView.alpha = 0f
+                itemView.animate().alpha(1f).setDuration(180).start()
+            } else {
+                itemView.alpha = 1f
+            }
         }
 
         private fun descricao(p: Pedido): String = when (p.tipoPacote) {
