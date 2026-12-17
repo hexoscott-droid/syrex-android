@@ -119,7 +119,7 @@ object AppUpdater {
             if (versionCode <= 0 || apkUrl.isBlank() || sha256.isBlank()) return@withContext null
             val changelog = ArrayList<String>()
             body.optJSONArray("changelog")?.let { arr ->
-                for (i in 0 until arr.size()) {
+                for (i in 0 until arr.length()) {
                     val linha = arr.optString(i, "").trim()
                     if (linha.isNotEmpty()) changelog.add(linha)
                 }
