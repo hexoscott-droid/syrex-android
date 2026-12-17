@@ -2676,6 +2676,13 @@ atualizarKeepScreenOn()
             runOnUiThread {
                 actualizarSaldoUI()
                 btnRefreshBalance.isEnabled = true
+                try {
+                    com.meganet.syrex.util.Heartbeat.enviarAgora(
+                        this@MainActivity, settings, contador, pedidos, filaLocal, "saldo"
+                    )
+                } catch (e: Exception) {
+                    appendLog("heartbeat (refresh saldo): ${e.message}")
+                }
             }
         }
         transferEngine.runConsultaSaldo(
@@ -2715,6 +2722,13 @@ atualizarKeepScreenOn()
                         tts.terminarUssd()
                         appendLog("=== FIM ($msg) ===")
                         actualizarSaldoUI()
+                        try {
+                            com.meganet.syrex.util.Heartbeat.enviarAgora(
+                                this@MainActivity, settings, contador, pedidos, filaLocal, "saldo"
+                            )
+                        } catch (e: Exception) {
+                            appendLog("heartbeat (consultar sim): ${e.message}")
+                        }
                     }
                 }
             )
@@ -2752,6 +2766,13 @@ atualizarKeepScreenOn()
         }
 
         actualizarSaldoUI()
+        try {
+            com.meganet.syrex.util.Heartbeat.enviarAgora(
+                this@MainActivity, settings, contador, pedidos, filaLocal, "saldo"
+            )
+        } catch (e: Exception) {
+            appendLog("heartbeat (saldo manual): ${e.message}")
+        }
     }
 
     private fun pedirResetContadores() {
@@ -2766,6 +2787,13 @@ atualizarKeepScreenOn()
                 settings.servicoPausado = false
                 appendLog("Contadores resetados + pausa limpa")
                 actualizarTudo()
+                try {
+                    com.meganet.syrex.util.Heartbeat.enviarAgora(
+                        this@MainActivity, settings, contador, pedidos, filaLocal, "saldo"
+                    )
+                } catch (e: Exception) {
+                    appendLog("heartbeat (reset contadores): ${e.message}")
+                }
             }
             .setNegativeButton("Cancelar", null)
             .show()
@@ -3016,6 +3044,11 @@ atualizarKeepScreenOn()
                         transferEngine.balanceStore()
                             .setFromUssdCompleto("1", mb, null, forcar = true)
                         actualizarSaldoUI()
+                        try {
+                            com.meganet.syrex.util.Heartbeat.enviarAgora(
+                                this@MainActivity, settings, contador, pedidos, filaLocal, "saldo"
+                            )
+                        } catch (e: Exception) { appendLog("heartbeat (saldo): ${e.message}") }
                     }
                     tts.terminarUssd()
                 } else {
@@ -3023,11 +3056,16 @@ atualizarKeepScreenOn()
                     transferEngine.runConsultaSaldo(
                         sim = "1",
                         onLog = { line -> runOnUiThread { appendLog(line) } },
-                        onDone = { _, msg ->
+                                                    onDone = { _, msg ->
                             runOnUiThread {
                                 tts.terminarUssd()
                                 appendLog("=== FIM ($msg) ===")
                                 actualizarSaldoUI()
+                                try {
+                                    com.meganet.syrex.util.Heartbeat.enviarAgora(
+                                        this@MainActivity, settings, contador, pedidos, filaLocal, "saldo"
+                                    )
+                                } catch (e: Exception) { appendLog("heartbeat (saldo): ${e.message}") }
                             }
                         }
                     )

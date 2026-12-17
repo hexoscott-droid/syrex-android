@@ -1,5 +1,10 @@
 # Novidades do Syrex
 
+## 3.11
+
+- Envio de heartbeat após alteração de saldo/limite (SMS, reset manual, ajuste nas definições, consulta e recarga manual), para o bot libertar bloqueios de devolução quando o recurso se repõe.
+- Sincronização de contadores/limites com o bot nos receivers de SMS e em Definições.
+
 ## 3.10
 
 - Atualização do app dentro da própria aplicação, com aviso das novidades.

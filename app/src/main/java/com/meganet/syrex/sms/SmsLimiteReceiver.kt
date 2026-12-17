@@ -60,6 +60,16 @@ class SmsLimiteReceiver : BroadcastReceiver() {
             SyrexLog.w("LIMITE", "Ambos SIMs em limite — pausa operacional")
             settings.activarPausaOperacional("limite_operadora_ambos")
         }
+
+        // Sincronizar com o bot: enviar heartbeat com contadores/limites actualizados.
+        try {
+            val c = contador
+            val p = com.meganet.syrex.data.PedidoStore(context)
+            val f = com.meganet.syrex.data.FilaLocalStore(context)
+            com.meganet.syrex.util.Heartbeat.enviarAgora(context, settings, c, p, f, "saldo")
+        } catch (e: Exception) {
+            Log.w(TAG, "heartbeat (sms limite): " + e.message)
+        }
     }
 
     /** Detecta SMS de limite diário garantindo que veio da operadora (anti-spoofing). */

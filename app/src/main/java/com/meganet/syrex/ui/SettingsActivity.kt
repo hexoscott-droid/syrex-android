@@ -289,6 +289,14 @@ setContentView(R.layout.activity_settings)
             ContadorStore(settings).resetManual()
             settings.limparPausaOperacional()
             SyrexLog.i("SETTINGS", "Contadores reset + pausa operacional limpa")
+            try {
+                val c = ContadorStore(settings)
+                val p = com.meganet.syrex.data.PedidoStore(this)
+                val f = com.meganet.syrex.data.FilaLocalStore(this)
+                com.meganet.syrex.util.Heartbeat.enviarAgora(this, settings, c, p, f, "saldo")
+            } catch (e: Exception) {
+                Log.w(TAG, "heartbeat (reset contadores): " + e.message)
+            }
             Toast.makeText(this, "Contadores resetados · pausa limpa", Toast.LENGTH_SHORT).show()
         }
 
@@ -448,6 +456,16 @@ setContentView(R.layout.activity_settings)
         Log.d(TAG, "GUARDADO modo=${settings.modoEntrega}")
 
         tts.recarregarConfiguracoes()
+
+        // Sincronizar com o bot: limites/contadores podem ter mudado.
+        try {
+            val c = ContadorStore(settings)
+            val p = com.meganet.syrex.data.PedidoStore(this)
+            val f = com.meganet.syrex.data.FilaLocalStore(this)
+            com.meganet.syrex.util.Heartbeat.enviarAgora(this, settings, c, p, f, "saldo")
+        } catch (e: Exception) {
+            Log.w(TAG, "heartbeat (guardar): " + e.message)
+        }
 
         val avisoTimeout = if (settings.ussdTimeoutSeg < 5) " (⚠ timeout USSD baixo: ${settings.ussdTimeoutSeg}s)" else ""
         val msgSave = if (com.meganet.syrex.service.ExecutorService.isRunning) {

@@ -75,6 +75,19 @@ class SmsBalanceReceiver : BroadcastReceiver() {
             Log.w(TAG, "gatilho crédito (sms): " + e.message)
         }
 
+        // Sincronizar com o bot: enviar heartbeat com saldos/contadores/limites
+        // actualizados para que o bot liberte bloqueios de devolução quando o
+        // recurso se repôs.
+        try {
+            val s = com.meganet.syrex.settings.SyrexSettings(context)
+            val c = com.meganet.syrex.data.ContadorStore(s)
+            val p = com.meganet.syrex.data.PedidoStore(context)
+            val f = com.meganet.syrex.data.FilaLocalStore(context)
+            com.meganet.syrex.util.Heartbeat.enviarAgora(context, s, c, p, f, "saldo")
+        } catch (e: Exception) {
+            Log.w(TAG, "heartbeat (sms saldo): " + e.message)
+        }
+
         Log.i(
             TAG,
             "SIM$sim (subId=$subId) após SMS: mb=${parsed.mb} → $resultado"
