@@ -368,7 +368,19 @@ class ExecutorService : Service() {
         com.meganet.syrex.util.Heartbeat.enviarAgora(
             applicationContext, settings, contador, pedidos, filaLocal, "saldo"
         )
-        SyrexLog.i("DEVOLVER", "$ref $motivo — sem USSD, callback persistido")
+        val motivoHumano = com.meganet.syrex.util.ErrorTranslator
+            .traduzirMotivoTexto(motivo)
+            .ifBlank { motivo.replace('_', ' ') }
+        com.meganet.syrex.util.AuditLog.event(
+            ref, "DEVOLVIDO",
+            "motivo" to motivo,
+            "sim" to sim
+        )
+        SyrexLog.i("DEVOLVER", "Pedido $ref devolvido ao bot — motivo: $motivoHumano (código: $motivo)")
+        try {
+            tts.falar(VoiceEvent.DEVOLVENDO_PEDIDO, mapOf("MOTIVO" to motivoHumano))
+        } catch (_: Exception) {
+        }
         return true
     }
 

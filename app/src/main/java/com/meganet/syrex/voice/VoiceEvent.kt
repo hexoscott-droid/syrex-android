@@ -109,6 +109,11 @@ enum class VoiceEvent(
         textoPadrao = "Envio número {X} falhou"
     ),
 
+    DEVOLVENDO_PEDIDO(
+        prioridade = Prioridade.ALTA,
+        textoPadrao = "Devolvendo pedido. Motivo: {MOTIVO}"
+    ),
+
     CONSULTA_EM_FILA(
         prioridade = Prioridade.ALTA,
         textoPadrao = "Consulta de saldo em fila aguardando processamento"

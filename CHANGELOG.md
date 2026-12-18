@@ -1,5 +1,10 @@
 # Novidades do Syrex
 
+## 3.14
+
+- Voz "Devolvendo pedido. Motivo: ..." quando o app devolve um pedido ao bot, com o motivo traduzido de forma clara.
+- Registo claro da devolução no log e na timeline do pedido ("Devolvido ao bot" com motivo e SIM).
+
 ## 3.13
 
 - Alertas: notificação quando um SIM atinge o limite diário e quando a licença expira ou está a expirar (até 3 dias antes).

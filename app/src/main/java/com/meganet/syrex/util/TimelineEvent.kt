@@ -34,6 +34,7 @@ data class TimelineEvent(
             t == "CALLBACK_OK" -> Categoria.SUCESSO
             t == "INICIANDO" || t == "PROCESSANDO" || t == "RESERVADO" -> Categoria.AVISO
             t == "CRIADO" || t == "ENFILEIRADO" -> Categoria.INFO
+            t == "DEVOLVIDO" -> Categoria.AVISO
             else -> Categoria.NEUTRO
         }
     }
@@ -62,6 +63,7 @@ data class TimelineEvent(
             "CALLBACK_OK" -> "Confirmação entregue ao bot"
             "CALLBACK_RETRY" -> "A reenviar confirmação ao bot"
             "CALLBACK_ERRO" -> "Falha ao avisar o bot"
+            "DEVOLVIDO" -> "Devolvido ao bot"
             "CANCELADO" -> "Cancelado"
             "INDETERMINADO" -> "Indeterminado"
             "WATCHDOG" -> "Interrompido pelo watchdog"
