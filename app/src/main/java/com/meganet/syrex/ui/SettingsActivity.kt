@@ -11,6 +11,7 @@ import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
@@ -22,6 +23,7 @@ import com.meganet.syrex.settings.SyrexSettings
 import com.meganet.syrex.update.AppUpdater
 import com.meganet.syrex.ussd.UssdPassosPadrao
 import com.meganet.syrex.util.AppInfo
+import com.meganet.syrex.util.BackupManager
 import com.meganet.syrex.util.PermissionsHelper
 import com.meganet.syrex.util.SyrexLog
 import com.meganet.syrex.voice.TtsManager
@@ -109,11 +111,61 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var tvSobreAutor: TextView
     private lateinit var btnCopiarDeviceId: MaterialButton
 
+    // ALERTAS
+    private lateinit var switchAlertas: MaterialSwitch
+
+    // BACKUP
+    private lateinit var btnExportarBackup: MaterialButton
+    private lateinit var btnImportarBackup: MaterialButton
+
     // GUARDAR
     private lateinit var btnGuardar: MaterialButton
 
     private var horaLigarTemp: String = "06:30"
     private var horaDesligarTemp: String = "22:00"
+
+    private val exportarBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(BackupManager.exportar(this).toByteArray(Charsets.UTF_8))
+            }
+            Toast.makeText(this, "Backup exportado ✓", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Log.w(TAG, "exportar backup: ${e.message}")
+            Toast.makeText(this, "Falha ao exportar backup", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private val importarBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            val texto = contentResolver.openInputStream(uri)
+                ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            val res = BackupManager.importar(this, texto)
+            Toast.makeText(this, res.mensagem, Toast.LENGTH_LONG).show()
+            if (res.ok) {
+                settings = SyrexSettings(this)
+                carregarValores()
+                tts.recarregarConfiguracoes()
+                try {
+                    val c = ContadorStore(settings)
+                    val p = com.meganet.syrex.data.PedidoStore(this)
+                    val f = com.meganet.syrex.data.FilaLocalStore(this)
+                    com.meganet.syrex.util.Heartbeat.enviarAgora(this, settings, c, p, f, "saldo")
+                } catch (e: Exception) {
+                    Log.w(TAG, "heartbeat (importar backup): " + e.message)
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "importar backup: ${e.message}")
+            Toast.makeText(this, "Falha ao ler o backup", Toast.LENGTH_LONG).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -192,6 +244,9 @@ setContentView(R.layout.activity_settings)
         tvSobreDeviceId = findViewById(R.id.tvSobreDeviceId)
         tvSobreAutor = findViewById(R.id.tvSobreAutor)
         btnCopiarDeviceId = findViewById(R.id.btnCopiarDeviceId)
+        switchAlertas = findViewById(R.id.switchAlertas)
+        btnExportarBackup = findViewById(R.id.btnExportarBackup)
+        btnImportarBackup = findViewById(R.id.btnImportarBackup)
         btnGuardar = findViewById(R.id.btnGuardar)
     }
 
@@ -253,6 +308,7 @@ setContentView(R.layout.activity_settings)
         tvSobreModelo.text = AppInfo.modelo()
         tvSobreDeviceId.text = settings.deviceId
         tvSobreAutor.text = "Autor: ${AppInfo.autor()}"
+        switchAlertas.isChecked = settings.alertasAtivos
 
         actualizarEstadoPermissoes()
         actualizarLicencaUI()
@@ -344,6 +400,13 @@ setContentView(R.layout.activity_settings)
             startActivity(Intent(this, LicencaActivity::class.java))
         }
 
+        btnExportarBackup.setOnClickListener {
+            exportarBackupLauncher.launch("syrex-backup.json")
+        }
+        btnImportarBackup.setOnClickListener {
+            importarBackupLauncher.launch(arrayOf("*/*"))
+        }
+
         findViewById<MaterialButton>(R.id.btnProcurarAtualizacao)?.setOnClickListener {
             AppUpdater.verificarManual(this)
         }
@@ -431,6 +494,7 @@ setContentView(R.layout.activity_settings)
         settings.vozAtiva = switchVozAtiva.isChecked
         settings.keepAwakeAtivo = switchKeepAwake.isChecked
         settings.keepAwakeSoComCorrente = switchKeepAwakeSoCorrente.isChecked
+        settings.alertasAtivos = switchAlertas.isChecked
         settings.vozIdioma = etVozIdioma.text?.toString()?.trim().orEmpty().ifBlank { "pt-PT" }
         settings.vozVelocidade = (etVozVelocidade.text?.toString()?.toFloatOrNull() ?: 1.2f)
             .coerceIn(0.5f, 2.0f)

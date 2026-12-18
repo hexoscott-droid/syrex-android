@@ -98,5 +98,9 @@
 # FalhaNotifier (usa Intent + NotificationCompat)
 -keep class com.meganet.syrex.util.FalhaNotifier { *; }
 
+# AlertaNotifier / BackupManager
+-keep class com.meganet.syrex.util.AlertaNotifier { *; }
+-keep class com.meganet.syrex.util.BackupManager { *; }
+
 # SmsLimiteReceiver (BroadcastReceiver via Manifest)
 -keep class com.meganet.syrex.sms.SmsLimiteReceiver { *; }

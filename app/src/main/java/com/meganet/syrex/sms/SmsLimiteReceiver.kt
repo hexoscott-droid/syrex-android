@@ -55,6 +55,13 @@ class SmsLimiteReceiver : BroadcastReceiver() {
         contador.marcarLimite(sim)
         val countDepois = contador.count(sim)
 
+        try {
+            com.meganet.syrex.util.AlertaNotifier.notificarLimite(
+                context, sim.toIntOrNull(), countDepois, limite
+            )
+        } catch (_: Exception) {
+        }
+
         SyrexLog.w("LIMITE", "SIM" + sim + ": " + countAntes + "/" + limite + " → " + countDepois + "/" + limite)
 
         if (contador.ambosEsgotados()) {

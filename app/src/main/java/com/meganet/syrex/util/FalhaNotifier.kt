@@ -35,6 +35,7 @@ object FalhaNotifier {
     }
 
     fun notificar(context: Context, ref: String, motivo: String, detalhe: String = "") {
+        if (!AlertaNotifier.alertasAtivos(context)) return
         try {
             init(context)
             val nm = context.getSystemService(NotificationManager::class.java) ?: return

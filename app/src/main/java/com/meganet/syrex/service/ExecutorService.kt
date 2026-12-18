@@ -3475,6 +3475,11 @@ class ExecutorService : Service() {
 
                 atualizarWakeLock()
 
+                try {
+                    com.meganet.syrex.util.AlertaNotifier.verificarLicenca(applicationContext)
+                } catch (_: Exception) {
+                }
+
                 if (settings.usaWebSocket()) {
                     val ws = webSocket
                     if (ws != null && !ws.isOnline && !ws.isConnectingOrReconnecting &&

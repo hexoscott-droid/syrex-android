@@ -326,6 +326,13 @@ class SyrexSettings(context: Context) {
         set(v) = settingsPrefs.edit().putInt("poll_intervalo", v).apply()
 
     // ============================================================
+    // ALERTAS / NOTIFICAÇÕES
+    // ============================================================
+    var alertasAtivos: Boolean
+        get() = settingsPrefs.getBoolean("alertas_ativos", true)
+        set(v) = settingsPrefs.edit().putBoolean("alertas_ativos", v).apply()
+
+    // ============================================================
     // VOZ
     // ============================================================
     var vozAtiva: Boolean

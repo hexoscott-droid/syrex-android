@@ -1,5 +1,12 @@
 # Novidades do Syrex
 
+## 3.13
+
+- Alertas: notificação quando um SIM atinge o limite diário e quando a licença expira ou está a expirar (até 3 dias antes).
+- Opção nas Definições para ligar/desligar todas as notificações de alerta (falhas, saldo, limite e licença).
+- Exportar e importar configurações em JSON: definições gerais e perfis USSD, para restaurar noutro aparelho.
+- O restauro não sobrescreve identidade do aparelho, licença nem a fila de pedidos pendentes.
+
 ## 3.12
 
 - Sincronização centralizada de caches (saldo MB/MT, contadores e limites de SIM1 e SIM2): qualquer alteração dispara heartbeat com o estado completo para o bot, independentemente da origem (SMS, USSD, execução de pedido, ajuste manual).

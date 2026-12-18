@@ -462,6 +462,25 @@ class PerfilStore(context: Context) {
         )
     }
 
+    /**
+     * Restaura perfis de um backup, substituindo os que tenham o mesmo id.
+     * Usado pelo restauro completo de configurações (diferente de [importarBlob],
+     * que só adiciona perfis novos).
+     */
+    fun restaurarBlob(json: String): ResultadoImportacao {
+        val lista = try {
+            deBlob(json)
+        } catch (e: Exception) {
+            return ResultadoImportacao(false, "${e.message}", 0)
+        }
+        if (lista.isEmpty()) {
+            return ResultadoImportacao(false, "Nenhum perfil encontrado no backup", 0)
+        }
+        lista.forEach { guardar(it) }
+        Log.i(TAG, "Restaurado(s) ${lista.size} perfis de backup")
+        return ResultadoImportacao(true, "Restaurados ${lista.size} perfis", lista.size)
+    }
+
     private fun criarPerfisPadrao() {
         val pDiario = PerfilUssd(
             id = "vodacom_diario",
