@@ -1,5 +1,9 @@
 # Novidades do Syrex
 
+## 3.15
+
+- Evita repetir a voz "Devolvendo pedido" quando o bot reenvia um pedido que já tinha sido devolvido.
+
 ## 3.14
 
 - Voz "Devolvendo pedido. Motivo: ..." quando o app devolve um pedido ao bot, com o motivo traduzido de forma clara.

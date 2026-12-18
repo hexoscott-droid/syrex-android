@@ -364,22 +364,25 @@ class ExecutorService : Service() {
             addProperty("timestamp", System.currentTimeMillis() / 1000)
         }
         identificar(ref, body)
+        val jaDevolvido = pedidos.devolvido(ref)
         if (!pedidos.devolver(ref, tentativa, reentrega, body, settings.botUrl)) return false
         com.meganet.syrex.util.Heartbeat.enviarAgora(
             applicationContext, settings, contador, pedidos, filaLocal, "saldo"
         )
-        val motivoHumano = com.meganet.syrex.util.ErrorTranslator
-            .traduzirMotivoTexto(motivo)
-            .ifBlank { motivo.replace('_', ' ') }
-        com.meganet.syrex.util.AuditLog.event(
-            ref, "DEVOLVIDO",
-            "motivo" to motivo,
-            "sim" to sim
-        )
-        SyrexLog.i("DEVOLVER", "Pedido $ref devolvido ao bot — motivo: $motivoHumano (código: $motivo)")
-        try {
-            tts.falar(VoiceEvent.DEVOLVENDO_PEDIDO, mapOf("MOTIVO" to motivoHumano))
-        } catch (_: Exception) {
+        if (!jaDevolvido) {
+            val motivoHumano = com.meganet.syrex.util.ErrorTranslator
+                .traduzirMotivoTexto(motivo)
+                .ifBlank { motivo.replace('_', ' ') }
+            com.meganet.syrex.util.AuditLog.event(
+                ref, "DEVOLVIDO",
+                "motivo" to motivo,
+                "sim" to sim
+            )
+            SyrexLog.i("DEVOLVER", "Pedido $ref devolvido ao bot — motivo: $motivoHumano (código: $motivo)")
+            try {
+                tts.falar(VoiceEvent.DEVOLVENDO_PEDIDO, mapOf("MOTIVO" to motivoHumano))
+            } catch (_: Exception) {
+            }
         }
         return true
     }

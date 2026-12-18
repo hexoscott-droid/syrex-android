@@ -21,8 +21,8 @@ android {
         applicationId = "com.meganet.syrex"
         minSdk = 26
         targetSdk = 34
-        versionCode = 17
-        versionName = "3.14"
+        versionCode = 18
+        versionName = "3.15"
     }
 
     buildFeatures {
