@@ -147,6 +147,11 @@ class ContadorStore(private val settings: SyrexSettings) {
         settings.resetContadores()
     }
 
+    /** Reseta só o contador do SIM indicado ("1" ou "2"). */
+    fun resetSim(sim: String) {
+        settings.resetContadorSim(sim)
+    }
+
     fun resetDiarioSeNecessario(): Boolean {
         return settings.resetDiarioSeNecessario()
     }

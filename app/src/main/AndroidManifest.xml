@@ -187,6 +187,15 @@
                 android:resource="@xml/syrex_accessibility_config" />
         </service>
 
+        <!-- ==================== v3.0 — Receiver de troca de cartão SIM ==================== -->
+        <receiver
+            android:name=".service.SimCardReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SIM_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- ==================== v3.0 — Receiver de limite diário ==================== -->
         <receiver
             android:name=".sms.SmsLimiteReceiver"

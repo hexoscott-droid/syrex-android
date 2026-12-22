@@ -425,6 +425,10 @@ atualizarKeepScreenOn()
         NetworkGate.init(this)
         reconciliarEstadoMotor()
         AppUpdater.retomarPendente(this)
+        try {
+            com.meganet.syrex.data.SimCardTracker.verificarTroca(this)
+        } catch (_: Exception) {
+        }
         actualizarTudo()
         actualizarIconeVoz()
         actualizarVinculoUI()

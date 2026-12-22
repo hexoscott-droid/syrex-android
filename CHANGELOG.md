@@ -1,5 +1,11 @@
 # Novidades do Syrex
 
+## 3.16
+
+- Reset automático do contador quando o cartão SIM é trocado: cada slot (SIM 1 ou SIM 2) deteta o cartão novo e zera só esse contador.
+- Botões "Reset SIM 1" e "Reset SIM 2" nas Definições para resetar o contador de cada cartão individualmente.
+- O reset de todos os contadores mantém-se igual.
+
 ## 3.15
 
 - Evita repetir a voz "Devolvendo pedido" quando o bot reenvia um pedido que já tinha sido devolvido.

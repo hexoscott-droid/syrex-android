@@ -229,6 +229,8 @@ setContentView(R.layout.activity_settings)
         tvLicencaExpira = findViewById(R.id.tvLicencaExpira)
         btnRenovarLicenca = findViewById(R.id.btnRenovarLicenca)
         btnResetContadores = findViewById(R.id.btnResetContadores)
+        findViewById<MaterialButton>(R.id.btnResetSim1).setOnClickListener { resetarSim("1") }
+        findViewById<MaterialButton>(R.id.btnResetSim2).setOnClickListener { resetarSim("2") }
         btnLimparLogs = findViewById(R.id.btnLimparLogs)
         tvEstadoTelefone = findViewById(R.id.tvEstadoTelefone)
         tvEstadoSms = findViewById(R.id.tvEstadoSms)
@@ -248,6 +250,23 @@ setContentView(R.layout.activity_settings)
         btnExportarBackup = findViewById(R.id.btnExportarBackup)
         btnImportarBackup = findViewById(R.id.btnImportarBackup)
         btnGuardar = findViewById(R.id.btnGuardar)
+    }
+
+    /** Reseta só o contador de um SIM ("1" ou "2") e sincroniza com o bot. */
+    private fun resetarSim(sim: String) {
+        ContadorStore(settings).resetSim(sim)
+        settings.limparPausaOperacional()
+        settings.servicoPausado = false
+        SyrexLog.i("SETTINGS", "Contador SIM$sim resetado + pausa operacional limpa")
+        try {
+            val c = ContadorStore(settings)
+            val p = com.meganet.syrex.data.PedidoStore(this)
+            val f = com.meganet.syrex.data.FilaLocalStore(this)
+            com.meganet.syrex.util.Heartbeat.enviarAgora(this, settings, c, p, f, "saldo")
+        } catch (e: Exception) {
+            Log.w(TAG, "heartbeat (reset contador SIM$sim): " + e.message)
+        }
+        Toast.makeText(this, "Contador SIM $sim resetado · pausa limpa", Toast.LENGTH_SHORT).show()
     }
 
     private fun setupSpinnerEntrega() {

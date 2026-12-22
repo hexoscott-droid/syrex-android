@@ -547,6 +547,14 @@ class SyrexSettings(context: Context) {
         contadoresDia = hoje
     }
 
+    /** Reseta só o contador do SIM indicado, sem mexer no outro SIM nem no reset diário. */
+    fun resetContadorSim(sim: String) {
+        when (sim) {
+            "1" -> countSim1 = 0
+            "2" -> countSim2 = 0
+        }
+    }
+
     fun limparTudo() {
         appPrefs.edit().clear().apply()
         settingsPrefs.edit().clear().apply()

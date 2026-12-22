@@ -3483,6 +3483,12 @@ class ExecutorService : Service() {
                     actualizarNotificacao()
                 }
 
+                // Troca de cartão SIM: reseta automaticamente o contador desse SIM.
+                try {
+                    com.meganet.syrex.data.SimCardTracker.verificarTroca(applicationContext)
+                } catch (_: Exception) {
+                }
+
                 if (!SyrexAccessibilityService.isEnabled()) {
                     Log.w(TAG, "Acessibilidade OFF detectada")
                     tts.falar(VoiceEvent.ACESSIBILIDADE_OFF)

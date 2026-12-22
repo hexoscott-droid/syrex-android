@@ -104,3 +104,6 @@
 
 # SmsLimiteReceiver (BroadcastReceiver via Manifest)
 -keep class com.meganet.syrex.sms.SmsLimiteReceiver { *; }
+
+# SimCardReceiver (BroadcastReceiver via Manifest)
+-keep class com.meganet.syrex.service.SimCardReceiver { *; }
