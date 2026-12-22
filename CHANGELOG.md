@@ -1,5 +1,14 @@
 # Novidades do Syrex
 
+## 3.20
+
+- Gestor adaptativo de canais no app: observa a saúde do WebSocket e do polling e mantém a regra de que o poll não recebe pedidos com o WebSocket fechado.
+- Inteligência de rede SIM: mostra operadora, tipo de rede (2G/3G/4G/5G) e roaming.
+- Prevenção de falhas: consolida pedidos indeterminados e erros recentes; um INDETERMINADO continua a não repetir sem confirmação.
+- Sincronização periódica com o bot (WorkManager, a cada 15 min, só com rede) quando o motor está ligado.
+- Novo painel "Syrex Intelligence" nas Definições, só de leitura, com timeout adaptativo, rede, canais, falhas e sincronia.
+- Long polling fica de fora: depende de um endpoint novo no servidor.
+
 ## 3.19
 
 - Inteligência USSD (fase 1): o Syrex mede o tempo de resposta de cada passo e guarda as últimas 30 amostras.

@@ -107,3 +107,16 @@
 
 # SimCardReceiver (BroadcastReceiver via Manifest)
 -keep class com.meganet.syrex.service.SimCardReceiver { *; }
+
+# v3.20 — Inteligência (timeout adaptativo, canais, rede, falhas)
+-keep class com.meganet.syrex.intelligence.** { *; }
+-keep class com.meganet.syrex.intelligence.AdaptiveTimeoutEngine { *; }
+-keep class com.meganet.syrex.intelligence.AdaptiveReceiverManager { *; }
+-keep class com.meganet.syrex.intelligence.NetworkIntelligence { *; }
+-keep class com.meganet.syrex.intelligence.FailurePreventionEngine { *; }
+
+# WorkManager — Worker instanciado por reflexão
+-keep class com.meganet.syrex.service.SyncWorker { *; }
+-keep class com.meganet.syrex.service.SyrexWorkScheduler { *; }
+-keep class * extends androidx.work.ListenableWorker { *; }
+-dontwarn androidx.work.**

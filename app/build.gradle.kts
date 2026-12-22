@@ -21,8 +21,8 @@ android {
         applicationId = "com.meganet.syrex"
         minSdk = 26
         targetSdk = 34
-        versionCode = 22
-        versionName = "3.19"
+        versionCode = 23
+        versionName = "3.20"
     }
 
     buildFeatures {
@@ -78,6 +78,7 @@ dependencies {
     implementation("androidx.activity:activity-ktx:1.8.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("io.mockk:mockk:1.13.9")

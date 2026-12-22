@@ -356,6 +356,11 @@ setContentView(R.layout.activity_settings)
             startActivity(Intent(this, UssdEditorActivity::class.java))
         }
 
+        // ── Painel Syrex Intelligence ──
+        findViewById<MaterialButton>(R.id.btnAbrirIntelligence)?.setOnClickListener {
+            startActivity(Intent(this, IntelligenceActivity::class.java))
+        }
+
         btnTestarVoz.setOnClickListener {
             SyrexLog.i("SETTINGS", "Testar voz")
             tts.recarregarConfiguracoes()

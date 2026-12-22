@@ -652,6 +652,8 @@ class ExecutorService : Service() {
         startForeground(NOTIF_ID, construirNotificacao())
 
         atualizarWakeLock()
+        com.meganet.syrex.intelligence.AdaptiveReceiverManager.reset()
+        SyrexWorkScheduler.agendar(applicationContext)
         iniciarProcessadorFila()
         iniciarCanaisOperacao()
         restaurarPagosSeguros025()
@@ -738,6 +740,8 @@ class ExecutorService : Service() {
         settings.servicoPausado = false
 
         try { com.meganet.syrex.util.Heartbeat.stop() } catch (_: Exception) {}
+        SyrexWorkScheduler.cancelar(applicationContext)
+        com.meganet.syrex.intelligence.AdaptiveReceiverManager.reset()
 
         // v2.1: reset do estado em memória — evita herança suja se o serviço
         // voltar a arrancar sem ser destruído
@@ -818,6 +822,8 @@ class ExecutorService : Service() {
                     SyrexWebSocket.Estado.DESLIGADO -> "—"
                 }
                 SyrexLog.i("WS", "estado=$wsEstado")
+                com.meganet.syrex.intelligence.AdaptiveReceiverManager
+                    .registarWs(st == SyrexWebSocket.Estado.ONLINE)
                 actualizarNotificacao()
                 if (st == SyrexWebSocket.Estado.ONLINE) {
                     // Ao (re)ligar: nada antigo executa; heartbeat imediato para o bot.
@@ -906,6 +912,8 @@ class ExecutorService : Service() {
 
         val adicionado = filaLocal.adicionar(pedidoJson.toString())
         if (adicionado) {
+            com.meganet.syrex.intelligence.AdaptiveReceiverManager
+                .registarPedidoRecebido(applicationContext, "WebSocket")
             if (refWsAudit.isNotBlank()) webSocket?.sendAck(refWsAudit)
             com.meganet.syrex.util.AuditLog.event(refWsAudit, "ENFILEIRADO", "q" to filaLocal.tamanho())
             SyrexLog.i("FILA", "WS adicionou $refWsAudit (fila=${filaLocal.tamanho()})")
@@ -1180,8 +1188,13 @@ class ExecutorService : Service() {
                     delay(8_000L)
                     continue
                 }
+                val tPoll = android.os.SystemClock.elapsedRealtime()
                 try {
                     fazerPoll()
+                    com.meganet.syrex.intelligence.AdaptiveReceiverManager.registarPollOk(
+                        applicationContext,
+                        android.os.SystemClock.elapsedRealtime() - tPoll
+                    )
                     if (falhasConsecutivas > 0) {
                         Log.i(TAG, "Recuperado após $falhasConsecutivas falhas")
                         falhasConsecutivas = 0
@@ -1189,6 +1202,8 @@ class ExecutorService : Service() {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    com.meganet.syrex.intelligence.AdaptiveReceiverManager
+                        .registarPollFalha(applicationContext)
                     falhasConsecutivas++
                     aplicarBackoff()
                     SyrexLog.w("POLL", "falha $falhasConsecutivas: ${e.message}")
@@ -1241,7 +1256,10 @@ class ExecutorService : Service() {
         }
         // EXECUÇÃO SEGURA V1 — com WS configurado, o poll não recebe trabalho
         // enquanto o WS estiver fechado (o bot considera o telefone offline).
-        if (settings.usaWebSocket() && webSocket?.isOnline != true) {
+        // Fase 2: a regra vive no gestor adaptativo de canais (mesmo resultado).
+        if (!com.meganet.syrex.intelligence.AdaptiveReceiverManager
+                .pollPodeReceber(settings.usaWebSocket(), webSocket?.isOnline == true)
+        ) {
             SyrexLog.i("POLL", "skip — WS fechado (sem poll de pedidos)")
             return
         }
@@ -1319,6 +1337,8 @@ class ExecutorService : Service() {
         SyrexLog.i("POLL", "pedido ref=$refPoll")
         val adicionado = filaLocal.adicionar(pedidoObj.toString())
         if (adicionado) {
+            com.meganet.syrex.intelligence.AdaptiveReceiverManager
+                .registarPedidoRecebido(applicationContext, "HTTP polling")
             SyrexLog.i("FILA", "Poll adicionou ${pedidoObj.get("ref")?.asString} (fila=${filaLocal.tamanho()})")
         } else {
             SyrexLog.w("FILA", "Poll duplicado/fila cheia: ${pedidoObj.get("ref")?.asString}")
