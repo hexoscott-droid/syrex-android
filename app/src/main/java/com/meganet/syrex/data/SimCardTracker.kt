@@ -10,9 +10,11 @@ import com.meganet.syrex.util.SyrexLog
  * Detecta troca de cartão SIM por slot e reseta automaticamente o contador
  * desse SIM.
  *
- * O cartão é identificado pelo ICCID (ou, se o Android não o der, pelo
- * subscriptionId + operadora). Quando o cartão de um slot muda, só o contador
- * desse slot é zerado; o outro SIM mantém o contador.
+ * O cartão é identificado apenas pelo ICCID. Quando o ICCID de um slot muda,
+ * só o contador desse slot é zerado; o outro SIM mantém o contador.
+ *
+ * Se o ICCID não estiver disponível nesse slot, o contador não é resetado
+ * (evita resets falsos por reinício ou recarga do mesmo cartão).
  *
  * Reset de todos os contadores continua a ser manual (botão existente).
  */
@@ -36,8 +38,8 @@ object SimCardTracker {
 
         for ((sim, digital) in atuais) {
             val anterior = prefs.getString("cartao_sim$sim", null)
-            if (anterior.isNullOrBlank()) {
-                // Primeira leitura: só guarda, não reseta.
+            if (anterior.isNullOrBlank() || !anterior.startsWith("iccid:")) {
+                // Primeira leitura ou estado antigo sem ICCID: só guarda, não reseta.
                 editor.putString("cartao_sim$sim", digital)
                 continue
             }
@@ -65,7 +67,10 @@ object SimCardTracker {
         return resetados
     }
 
-    /** Lê o cartão de cada slot ocupado: "1" → slot 0, "2" → slot 1. */
+    /**
+     * Lê o ICCID de cada slot ocupado: "1" → slot 0, "2" → slot 1.
+     * Slots sem ICCID disponível ficam de fora (não geram reset).
+     */
     private fun lerCartoes(context: Context): Map<String, String> {
         return try {
             val sm = context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE)
@@ -83,18 +88,12 @@ object SimCardTracker {
                 } catch (_: Exception) {
                     null
                 }
-                val digital = if (!iccid.isNullOrBlank()) {
-                    "iccid:$iccid"
-                } else {
-                    // Android 10+ pode ocultar o ICCID sem privilégios de operadora.
-                    val operadora = try {
-                        info.carrierName?.toString().orEmpty()
-                    } catch (_: Exception) {
-                        ""
-                    }
-                    "sub:${info.subscriptionId}:$operadora"
+                if (iccid.isNullOrBlank()) {
+                    // Sem ICCID não há prova de troca: mantém o estado guardado.
+                    SyrexLog.w("SIM", "SIM$sim sem ICCID disponível — reset automático ignorado")
+                    continue
                 }
-                out[sim] = digital
+                out[sim] = "iccid:$iccid"
             }
             out
         } catch (_: SecurityException) {

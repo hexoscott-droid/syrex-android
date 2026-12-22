@@ -1,5 +1,10 @@
 # Novidades do Syrex
 
+## 3.17
+
+- Reset automático ao trocar o cartão passa a usar só o ICCID como prova de troca.
+- Quando o ICCID não está disponível, o contador não é resetado (evita resets falsos por reinício ou recarga do mesmo cartão).
+
 ## 3.16
 
 - Reset automático do contador quando o cartão SIM é trocado: cada slot (SIM 1 ou SIM 2) deteta o cartão novo e zera só esse contador.
