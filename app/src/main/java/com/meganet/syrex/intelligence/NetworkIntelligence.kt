@@ -61,7 +61,7 @@ object NetworkIntelligence {
                         slot = if (slot >= 0) slot + 1 else 0,
                         operadora = nome?.takeIf { it.isNotBlank() } ?: "—",
                         tipoRede = tipo,
-                        roaming = try { sub.isRoaming } catch (_: Exception) { false }
+                        roaming = roaming
                     )
                 }
             }

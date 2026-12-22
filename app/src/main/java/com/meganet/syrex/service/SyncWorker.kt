@@ -31,6 +31,8 @@ class SyncWorker(
             val ctx = applicationContext
             val settings = SyrexSettings(ctx)
             if (!settings.motorOn) return Result.success()
+            // Com o ExecutorService a correr, o heartbeat normal já cobre a sincronia.
+            if (ExecutorService.isRunning) return Result.success()
             CacheSync.registrar(ctx)
             NetworkGate.init(ctx)
             if (!NetworkGate.refresh()) return Result.retry()

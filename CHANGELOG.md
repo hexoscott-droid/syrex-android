@@ -1,5 +1,10 @@
 # Novidades do Syrex
 
+## 3.21
+
+- Correção da compilação: a leitura de roaming por cartão usava uma API que não existe; passa a usar o estado de roaming da rede.
+- Sincronização periódica (WorkManager) só envia heartbeat quando o ExecutorService está parado; com o serviço a correr, o heartbeat normal já cobre a sincronia.
+
 ## 3.20
 
 - Gestor adaptativo de canais no app: observa a saúde do WebSocket e do polling e mantém a regra de que o poll não recebe pedidos com o WebSocket fechado.
