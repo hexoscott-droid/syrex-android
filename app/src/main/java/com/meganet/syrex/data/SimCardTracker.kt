@@ -2,6 +2,7 @@ package com.meganet.syrex.data
 
 import android.content.Context
 import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import com.meganet.syrex.settings.SyrexSettings
 import com.meganet.syrex.util.CacheSync
 import com.meganet.syrex.util.SyrexLog
@@ -84,7 +85,13 @@ object SimCardTracker {
                     else -> null
                 } ?: continue
                 val iccid = try {
-                    info.iccid
+                    // getIccId() não é API pública; o serial do SIM dá o ICCID.
+                    val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+                    @Suppress("DEPRECATION")
+                    val serial = tm?.createForSubscriptionId(info.subscriptionId)?.simSerialNumber
+                    serial?.trim()
+                } catch (_: SecurityException) {
+                    null
                 } catch (_: Exception) {
                     null
                 }

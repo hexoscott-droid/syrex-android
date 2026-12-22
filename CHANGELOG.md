@@ -1,5 +1,9 @@
 # Novidades do Syrex
 
+## 3.18
+
+- Correção da compilação: leitura do ICCID usa o serial do SIM em vez da API interna do Android.
+
 ## 3.17
 
 - Reset automático ao trocar o cartão passa a usar só o ICCID como prova de troca.
