@@ -761,11 +761,14 @@ private fun String.normalizarSyrex(): String {
         val n = passo.numero
         LiveState.passo(n, passo.descricao)
         // v2.1: passo 1 (entrada USSD) merece timeout maior — loading pode levar 4-5s
-        val timeoutPorPasso = if (n == 1) {
+        val basePorPasso = if (n == 1) {
             maxOf(settings.ussdTimeoutSeg * 1000L, 12_000L)
         } else {
             settings.ussdTimeoutSeg * 1000L
         }
+        // Fase 1: timeout adaptativo (média + variabilidade), nunca abaixo da base manual.
+        val timeoutPorPasso = com.meganet.syrex.intelligence.AdaptiveTimeoutEngine
+            .timeoutAdaptativoMs(context, n, basePorPasso)
 
         onLog("→ Passo $n: ${passo.descricao}")
 
@@ -775,7 +778,8 @@ private fun String.normalizarSyrex(): String {
         val ecraTexto = if (preConfirmado != null && passo.ecraBate(preConfirmado)) {
             preConfirmado
         } else {
-            UssdScreen.waitForText(
+            val t0 = System.currentTimeMillis()
+            val esperado = UssdScreen.waitForText(
                 containsAny = passo.textosEsperados,
                 timeoutMs = timeoutPorPasso,
                 pollMs = 40L,
@@ -783,6 +787,12 @@ private fun String.normalizarSyrex(): String {
                 exigirMenu = (n == 1),
                 onLog = onLog
             )
+            // Só mede respostas que chegaram; timeout não entra nas estatísticas.
+            if (esperado != null) {
+                com.meganet.syrex.intelligence.AdaptiveTimeoutEngine
+                    .registarAmostra(context, n, System.currentTimeMillis() - t0)
+            }
+            esperado
         }
 
         if (ecraTexto == null) {
@@ -835,6 +845,7 @@ private fun String.normalizarSyrex(): String {
 
         if (proximoPasso != null && proximoPasso.textosEsperados.isNotEmpty()) {
             onLog("  … à espera do próximo ecrã")
+            val t1 = System.currentTimeMillis()
             val avancou = UssdScreen.waitForText(
                 containsAny = proximoPasso.textosEsperados,
                 timeoutMs = timeoutPorPasso,
@@ -843,6 +854,10 @@ private fun String.normalizarSyrex(): String {
                 ignorarTextoAnterior = textoAntesDoClique,
                 onLog = onLog
             )
+            if (avancou != null) {
+                com.meganet.syrex.intelligence.AdaptiveTimeoutEngine
+                    .registarAmostra(context, n, System.currentTimeMillis() - t1)
+            }
             if (avancou == null) {
                 val textoAtual = UssdScreen.lastText()
                 if (proximoPasso.eResultadoFinal) {
@@ -921,14 +936,22 @@ private fun String.normalizarSyrex(): String {
                     onLog("x Falha ao iniciar USSD"); onDone(false, "ussd_inicio"); return@launch
                 }
                 delay(5)
+                val baseSaldo = maxOf(settings.ussdTimeoutSeg * 1000L, 10_000L)
+                val timeoutSaldo = com.meganet.syrex.intelligence.AdaptiveTimeoutEngine
+                    .timeoutAdaptativoMs(context, 1, baseSaldo)
+                val tSaldo = System.currentTimeMillis()
                 val respTexto = UssdScreen.waitForText(
                     containsAny = listOf("Saldo", "MB", "GB", "MT", "Mensal"),
-                    timeoutMs = maxOf(settings.ussdTimeoutSeg * 1000L, 10_000L),
+                    timeoutMs = timeoutSaldo,
                     pollMs = 40L,
                     estabilizarMs = 60L,
                     ignorePackage = context.packageName,
                     onLog = onLog
                 )
+                if (respTexto != null) {
+                    com.meganet.syrex.intelligence.AdaptiveTimeoutEngine
+                        .registarAmostra(context, 1, System.currentTimeMillis() - tSaldo)
+                }
                 if (respTexto == null) {
                     onLog("x Timeout saldo")
                     UssdScreen.fecharUssdSeguro(onLog); onDone(false, "timeout"); return@launch

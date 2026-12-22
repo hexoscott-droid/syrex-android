@@ -1,5 +1,11 @@
 # Novidades do Syrex
 
+## 3.19
+
+- Inteligência USSD (fase 1): o Syrex mede o tempo de resposta de cada passo e guarda as últimas 30 amostras.
+- Timeout adaptativo por passo: média + 2 desvios, nunca abaixo do timeout manual das Definições e com teto de 45s.
+- Timeouts não entram nas estatísticas, para não confundir lentidão com falha.
+
 ## 3.18
 
 - Correção da compilação: leitura do ICCID usa o serial do SIM em vez da API interna do Android.
